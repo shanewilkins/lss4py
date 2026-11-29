@@ -1,15 +1,18 @@
 # 0.3 Yellow Belt workflow and delivery plan
 
-Updated 2026-11-06. This is the implementation queue for the
+Updated 2026-11-28. This is the implementation queue for the
 [roadmap's 0.3 gate](../roadmap.md). [Current status](../STATUS.md) separates
 published behavior, unreleased additions and parked work.
 
 ## Scope decision
 
-The maintainer's five analytical workflows below define LSS4PY's remaining path
-to 0.3. The separate describe/validate/render/revise, model-evidence attachment,
-and current/proposed diagram table was intended for **the FLO team**. It is
-integration context, not additional LSS4PY implementation or release scope.
+The five analytical workflows below and their shared Riverside acceptance
+journey are the 0.3 delivery scope. The
+[book's Yellow Belt workflow contract](yellow_belt_workflow_contract.md) supplies
+the chapter sequence, learner inputs and portfolio acceptance criteria. Book,
+course/data, FLO and instructor deliverables are tracked here as dependencies of
+the teaching milestone. LSS4PY owns the analytical interface, result evidence,
+wheel and its part of the shared verification.
 
 Taguchi quality loss is explicitly outside Yellow Belt. Preserve its existing
 kernel, exports, typed results, bundle handling, plotting, tests and R fixtures
@@ -33,58 +36,72 @@ intended notebook workflow and from an installed wheel. Riverside supplies the
 process case; Lady Tasting Tea and sampling/randomization are separate teaching
 investigations. Do not force every method into one dataset or project.
 
-## Existing starting points and gaps to check
+## Audit baseline
 
-- [Prepared White Belt evidence](../book-preview.md),
-  [reconstruction](../order-reconstruction.md), numeric ingestion and Polars
-  contracts already establish explicit clocks, boundaries, cohorts and source
-  identity. Check their applicability to Yellow Belt inputs; the Wash n' Fold
-  acceptance fixture is not a substitute for Riverside acceptance.
-- Existing timing/PCE, deadline and stage/defect yield APIs cover useful slices.
-  A stage-conversion funnel or product of arbitrary stage yields does not by
-  itself prove route-specific first-pass/rolled-yield semantics. Define eligible
-  entrants, route membership, repeat attempts and unfinished-case treatment first.
-- `describe`, `distribution_profile` and their result-only plots supply much of
-  the descriptive surface. Verify SD convention, quartile/percentile method,
-  category denominators, stratification and exportable intermediate tables.
-  Pareto, scatter and time-order requirements may use explicit prepared inputs
-  and established renderers; a new plotting framework is not assumed.
-- `mean_confidence_interval` already provides mean intervals with explicit policy
-  and diagnostic evidence. One-sample, paired and independent-sample t workflows
-  need an exercise-to-API gap review. Delegate statistics to established numerical
-  implementations and own input/design/result/interpretation contracts.
-- Existing MR(2) Phase I/II results and plots are a starting point for instructor
-  examples, not proof of every desired chart or subgroup design. Select the actual
-  teaching examples and their instructor-approved methods before adding support.
-- NumPy/SciPy and notebook code may supply enumeration, random sampling and
-  randomization primitives. A teaching experiment does not require a general
-  DOE engine, simulation platform or new package API if transparent example code
-  meets the contract.
+The 2026-11-28 audit at source revision `7015015` passed 2,767 tests with five
+expected failures for model-driven wait time and process-cycle efficiency. All
+three local Riverside archive checksums matched the course stage index. In the
+initial archive, referral `RV2-0002006` ran from January 1 to January 3, 2025,
+with administrative completion event `EV00013211`. Polars date subtraction
+followed by `describe` reproduced two calendar days. The full extract contains
+102,187 referrals, with 85,174 recorded completions and 17,013 without a
+recorded completion. These are extract-wide audit counts. Chapter 24 still
+needs its own eligible cohort and follow-up rules.
 
-Planning context inspected in the sibling `modern-process-improvement` repo:
-`notes/yellow_belt_structure_and_objectives.md` (proposal dated 2026-11-03),
-`book/content/yellow_belt/what_yellow_belt_is_for.qmd`, and
-`templates/yellow_belt_a3_notebook_template.py`. These explain the Riverside/A3
-and anticipated YB09–14/YB18–19 investigations; the maintainer's five workflows
-above own this package's scope. The proposal/current-template differences do not
-add package gates. Pin any reused source data and expected answers before relying
-on them for acceptance. No sibling files were changed.
+The course's installed 0.2.0 rejected the FLO 0.5.0 generic starter export.
+The local 0.2.2 release wheel accepted it with an explicit step mapping. Both
+releases declare Python 3.14 support. The course and optional workbook target
+Python 3.15. The installed course environment imported 0.2.0 under 3.15,
+which leaves declared support and clean-install verification open. The generic
+starter has illustrative estimates and placeholder steps. Riverside's own
+export, SVG, notebook and A3 reference still need a joint rerun.
 
 ## Remaining work, in order
 
-| Gate | Bounded work | Acceptance evidence |
-| --- | --- | --- |
-| 1. Map the five investigations to existing APIs and gaps | Select minimal process/cohort data, descriptive strata, Lady Tasting Tea and sampling examples, supplied t designs and instructor-reviewed charts. Record the primitive, input contract and expected output for each. | One workflow-to-API/library/example/gap inventory, pinned input provenance/license/revision, hand-checkable expected answers and exact launch commands. Identify package work versus notebook/FLO responsibilities. Stop investigation at the gaps required by these five workflows. |
-| 2. Complete process-measure and descriptive paths | Close actual gaps in Polars preparation/cohort selection, elapsed time, deadline, FPY, route-specific RTY, descriptive/grouped/category tables and display inputs/helpers. | Source-to-result hand checks with explicit units, denominators, exclusions and unfinished cases; route/branch and repeat-attempt cases; declared SD/percentile conventions; inspectable tables; readable histogram, Pareto, scatter and time-order examples. Do not silently pool incompatible populations or drop unfinished observations. |
-| 3. Complete null-model and sampling investigations | Build visible exact enumeration and seeded sampling/randomization examples using established primitives. | Lady Tasting Tea null/assignment/statistic/tail counting agrees with an independent enumerated answer. Retain seeds, generator/method/software context and assignments for reruns; test seed reproducibility where stochastic. Show finite-sampling variation and avoid treating a sampled estimate as exact. No general simulation framework. |
-| 4. Complete introductory estimation/comparison | Demonstrate mean and mean-difference intervals plus specified one-sample, paired and independent-sample t workflows. Add only missing governed analytical contracts. | Independent reference/hand checks; explicit design and matching; confidence level, alternative and variance/estimator policy; effects, interval, sample sizes and test output; missing/invalid/degenerate-input behavior; interpretation against a practical threshold and stated suitability/causality limits. No automatic test selector or full inferential portfolio. |
-| 5. Complete instructor-reviewed behavior-over-time examples | Select the chart designs needed for teaching and produce verified data/results/figures using established calculations and existing support where possible. | Instructor-reviewed baseline, subgrouping, phase, limit formulas, rules and signals; independent numerical checks; explicit order and incomplete-data handling; stable limits when applying a fixed baseline; plotted labels/units/signals agree with retained results. Independent chart selection and a broad SPC engine remain later work. |
-| 6. Verify integrated delivery and release | Run the investigation set from an isolated LSS4PY wheel and managed notebook environment; inspect artifacts and reconcile requirement evidence. | Fresh reruns reproduce key answers and intermediate tables. Inspect notebook/print output for changed figures. Run applicable configured quality/security/build/metadata gates and exact-wheel journeys; prepare version/notes/migration and complete publication/index verification. Track inherited White Belt book dependency/Chapter 9 render acceptance separately (UR-046/TR-045); it requires no new analytics. |
+| Work item | Lead and required acceptance | Engineer-days |
+| --- | --- | ---: |
+| **1. Align and verify the learner environment (YBW-01)** | Course and LSS4PY. Select one supported Python, FLO, LSS4PY and notebook dependency set. Start with 0.2.2 as the candidate for FLO 0.5.0 compatibility. Test an aligned 3.14 course environment or qualify a release for 3.15 if the course keeps it. Update course and workbook pins as applicable. In a fresh environment install the exact wheel, verify imports and JSON projection, and run the documented prepare and marimo launch commands with recovery instructions. | 2–3 |
+| **2. Deliver the Riverside Box 3 journey (YBW-02/03/04/05)** | Course/data leads cohort and notebook work, FLO leads the model/export, and LSS4PY verifies analytics and evidence. Pin OPS-I, select the denominator and observation cutoff, and join to the first recorded administrative completion with deterministic handling of same-date events. Retain a row per referral, the selected event ID, eligibility, recorded completions, exclusions and unresolved cases. Derive calendar-day durations on Polars Date columns, then run released `describe` on a collected table. Independently reproduce the two-day hand check and cohort counts. Validate a revisioned Riverside FLO source with stable step IDs, roles, handoffs, branches, parallel work and clarification/rework. Verify portable JSON, explicit activity mapping, SVG for notebook and print, and the labeled observation table and A3 reference together. Extend the verified journey with observed touch time/PCE when the observation packet lands, using explicit value-add inputs and the taught denominator. | 4–7 |
+| **3. Close deadline and route-yield gaps (YBW-03)** | LSS4PY and course/data. Define the deadline clock, eligibility, and policy for cases unresolved at cutoff before applying `deadline_performance`, which requires complete numeric endpoints. Build the packet-check fixture and a reusable first-pass and route-specific rolled-yield path. Define route membership, stage entrants, conditional denominators, retries and incomplete follow-up. Keep stage and route counts and case-level exclusions inspectable. Independently check branches, repeated attempts, unfinished and empty populations, and distinguish a stage-product estimate from observed end-to-end first-pass success. Demonstrate DPU/DPMO via `process_yield` with declared units and opportunities. | 3–6 |
+| **4. Deliver checked summaries and displays (YBW-03/06)** | Course and LSS4PY. Use `describe` and `distribution_profile` for descriptive and histogram results, Polars for categorical counts and denominators, and Matplotlib for Pareto, scatter and time-ordered displays. Check sample SD, the chosen quartile/percentile convention, missingness, strata and pooled comparisons. Export the chart inputs with group, order, units and source references. Inspect the labeled artifacts. | 2–4 |
+| **5. Deliver null-model and sampling examples (YBW-07)** | Course with LSS4PY verification. Use plain Python for exact Lady Tasting Tea enumeration and NumPy/SciPy for standard-normal calculations and seeded sampling/randomization. Keep the assignment space, statistic, tail and counting convention, generator, seeds and sampled assignments visible. Verify the exact answer independently and demonstrate finite-simulation variation and repeatability. | 1–2 |
+| **6. Deliver introductory interval and t workflows (YBW-08)** | Book/course supplies reviewed STUDY designs. LSS4PY and course verify `mean_confidence_interval` and explicit SciPy paths for one-sample, paired and independent tests and mean-difference intervals. Retain pair IDs, target, units, eligibility/exclusions, confidence level, alternative, variance policy, sample sizes, effect estimate, interval and test output. Verify reference answers, invalid/degenerate inputs and interpretation against a practical threshold. Keep the nonrandom operational pilot separate from the controlled teaching designs. | 2–4 |
+| **7. Deliver instructor-reviewed monitoring (YBW-06/10)** | Instructor and course supply the operational and X-bar/R examples. LSS4PY verifies the existing Phase I/frozen Phase II MR(2) path where applicable, and a reviewed reference calculation supplies X-bar/R. Retain time order, subgroup and baseline identity, limits, rules and flags. Independently verify the calculations, fixed-baseline behavior, incomplete-data handling and the rendered chart. | 2–4 |
+| **8. Verify integrated delivery and release (YBW-10)** | LSS4PY and course. Run the investigations and regeneration script from the exact installed wheel and locked learner environment. Verify the results, intermediate tables, IDs, source hashes, exclusions, evidence links, notebook and print artifacts, and required error recovery. Record interfaces, versions, dependency owners, launch commands and confirmation dates. Run applicable quality/security/build/metadata and installed-wheel gates, reconcile traceability, and complete release notes, migration and publication/index verification. Track inherited White Belt Chapter 9 acceptance separately under UR-046/TR-045. | 2–4 |
 
-**Start with Gate 1.** Each implementation change must close a named gap from
-these workflows. A nearby R API, broad curriculum topic or optional renderer is
-not by itself a reason to expand 0.3. Do not require a technique in a project
-solely because it appears in a taught investigation.
+Start with items 1 and 2. The environment and first elapsed-time Box 3
+milestone are **6–10 engineer-days**. The technical delivery estimate is
+**18–34 engineer-days**, including the notebook and verification work above.
+It assumes explicit SciPy t procedures, a checked X-bar/R reference
+calculation, and a labeled observation table alongside the model. If native
+LSS4PY t procedures and X-bar/R both become required, budget **6–12 additional
+engineer-days** for typed results, validation and reference testing.
+
+## Shared teaching dependencies
+
+The audit provisionally budgets **20–40 person-days** for additional book and
+course/data evidence authoring, chapter work and learner review. Technical
+integration and notebook checks are included in the table above. External owner
+commitments are awaiting confirmation in the book contract.
+
+- **Chapters 19–24 (YBW-02/03/04/05/06/09):** Supply varied stakeholder accounts
+  and elicited Kano inputs, the business assumptions, a dedicated messy export,
+  the roles and approval brief, a packet-check fixture, and the observation
+  protocol and records for touch time, movement or PCE. Provide the Riverside
+  model and repair exercise with verified current-state exports.
+- **Chapters 27–29 (YBW-06/07/08):** Keep OPS-U a separate dated release and
+  supply the cause-investigation materials, TEA teaching artifact and reviewed
+  controlled-study fixtures for the supplied t designs.
+- **Chapters 30–33 (YBW-05/06/09/10):** Supply the separately revisioned proposed
+  FLO model, current/proposed views, pilot protocol and implementation record,
+  business/risk/stakeholder and 5S examples, and the dated OPS-F extract. Provide
+  instructor-reviewed charts, safeguards, a control plan and an owned work
+  instruction.
+- **Chapters 34–35 (YBW-10):** Deliver the reviewable nine-box Riverside A3
+  package and a separate inventory/ordering capstone with staged inputs,
+  starter files, authority and intervention rules, checked outputs, rubric and
+  feedback. Verify practice and transfer at the level required by the
+  [shared acceptance criteria](yellow_belt_workflow_contract.md#shared-acceptance-evidence).
 
 ## Integration context: FLO responsibilities
 

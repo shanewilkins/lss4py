@@ -61,6 +61,10 @@ Belt labels describe the analyses the package supports. They are not certificati
 The [current status](STATUS.md) separates published and unreleased behavior.
 The [0.3 checklist](plans/v03-yellow-belt.md) is the implementation queue and
 records acceptance for its remaining slices.
+The 0.3 delivery gate includes a supported locked learner environment, a
+source-to-result Riverside Box 3 example, and a clean rerun of the Yellow Belt
+investigations from the exact installed wheel. The checklist tracks book,
+course/data, FLO and instructor dependencies for the shared teaching milestone.
 
 ## Release-targeting rules
 
@@ -128,10 +132,10 @@ practical importance; and instructor-reviewed chart production for learner
 interpretation. The [workflow plan](plans/v03-yellow-belt.md) records concrete
 acceptance and the ordered exercise-to-API/library/example/gap inventory.
 
-The separate model describe/validate/render/revise, model-evidence display and
-current/proposed diagram comparison table belongs to **FLO**. Reuse existing
-integration contracts and preserve analytical timing/evidence semantics; do not
-turn that table into LSS4PY authoring/rendering requirements.
+**FLO** owns native model authoring, validation, rendering and current/proposed
+views. The shared Riverside acceptance journey exercises their portable export
+with LSS4PY's analytical projection, explicit step mapping and labeled observed
+evidence.
 
 0.3 owns bounded supplied-comparison slices of UR-008/UR-038/TR-028 and
 instructor-chart slices of UR-010/TR-024, while their full-family ownership

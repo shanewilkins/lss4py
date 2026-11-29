@@ -1,6 +1,6 @@
 # Current status and continuation
 
-Updated 2026-11-06. Start here for the implemented state; use the
+Updated 2026-11-28. Start here for the implemented state; use the
 [0.3 checklist](plans/v03-yellow-belt.md) for the remaining work and acceptance
 criteria. The [roadmap](roadmap.md) owns release scope and the
 [requirement catalogs](requirements/README.md) own status and criteria.
@@ -58,10 +58,13 @@ The maintainer's five LSS4PY workflows define the remaining gate:
    subgrouping, limits and rules. Learners interpret supplied charts;
    independent chart selection remains later work.
 
-Next map these investigations to existing APIs, established libraries, transparent
-notebook examples and concrete package gaps. Pin inputs and expected answers.
-The separate model describe/validate/render/revise, model-evidence and diagram
-comparison table belongs to **FLO**, not additional LSS4PY release scope.
+The 2026-11-28 audit mapped these investigations to existing APIs and recorded
+2,767 passing source tests with five expected failures at revision `7015015`.
+First align the course's Python and package pins, then verify the Riverside
+Box 3 handoff from Polars through the released wheel to the FLO and A3 artifacts.
+Route-specific FPY/RTY is the main reusable analytics gap. The plan also tracks
+the SciPy t examples, instructor-reviewed X-bar/R calculation, and the evidence
+and tooling each team needs for the shared rerun.
 
 **Taguchi quality loss is parked work in progress, outside Yellow Belt and the
 0.3 gate by the maintainer's 2026-11-06 scope decision.** Existing kernel, exports,
