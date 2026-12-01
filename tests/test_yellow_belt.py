@@ -377,6 +377,9 @@ def test_yield_helpers_compute_stage_and_rolled_yields() -> None:
     assert created_booked.value == 60.0
     assert booked_completed.value == pytest.approx(66.66666666666666)
     assert rolled.value == 40.0
+    assert rolled.numerator == 2 and rolled.denominator == 5
+    assert rolled.metadata == {"created_count": 5, "booked_count": 3, "completed_count": 2}
+    assert rolled.value == pytest.approx(100 * rolled.numerator / rolled.denominator)
 
 
 def test_yield_helpers_can_resolve_stage_columns_from_process_model_ir() -> None:

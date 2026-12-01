@@ -295,12 +295,12 @@ def rolled_yield(
     process_model: ProcessModelIR | None = None,
     as_percentage: bool = True,
 ) -> YieldResult:
-    """Calculate rolled-throughput yield (product of stage yields).
+    """Calculate created-to-completed conversion for a nested binary funnel.
 
     **Belt Level:** Yellow Belt (measure yield and defects)
 
-    **Suitable When:** You want the overall probability that an item
-    survives all stages without rework or defect.
+    **Suitable When:** You have nested created, booked, and completed
+    indicators and want observed end-to-end conversion.
 
     **Not Suitable When:** You need to understand which stage has the biggest
     opportunity (use Pareto analysis) or test improvements (use Green Belt methods).
@@ -318,10 +318,10 @@ def rolled_yield(
         (completed_column, "completed"),
     )
     frame = canonical.to_polars(copy=False)
-    created_to_booked, numerator, denominator = _stage_components(
-        frame, resolved_created, resolved_booked
+    created_to_booked, booked, created = _stage_components(frame, resolved_created, resolved_booked)
+    booked_to_completed, completed, _ = _stage_components(
+        frame, resolved_booked, resolved_completed
     )
-    booked_to_completed, _, _ = _stage_components(frame, resolved_booked, resolved_completed)
 
     # Compute rolled yield (product of yields as fractions)
     result = created_to_booked * booked_to_completed
@@ -341,10 +341,10 @@ def rolled_yield(
         },
         assumptions=[
             {
-                "code": "INDEPENDENT_STAGE_YIELDS",
+                "code": "NESTED_STAGE_POPULATIONS",
                 "message": (
-                    "Assumes stage yields are independent (defects "
-                    "at one stage are not correlated with others)"
+                    "Both conversion stages use the same nested funnel; "
+                    "attempt history is not represented."
                 ),
             }
         ],
@@ -355,14 +355,17 @@ def rolled_yield(
         provenance=provenance,
         value=result,
         unit=unit,
-        numerator=numerator,
-        denominator=denominator,
+        numerator=completed,
+        denominator=created,
         method="serial_yield",
+        metadata={
+            "created_count": created,
+            "booked_count": booked,
+            "completed_count": completed,
+        },
         interpretation_context=(
-            "Rolled-throughput yield is the probability that an item "
-            "successfully completes all stages. "
-            "It is the product of individual stage yields. "
-            "Use to understand overall process effectiveness and "
-            "prioritize multi-stage improvements."
+            "Observed completed-to-created conversion for nested binary stages. "
+            "The conditional stage fractions multiply to this endpoint fraction. "
+            "First-pass success requires separate attempt evidence."
         ),
     )

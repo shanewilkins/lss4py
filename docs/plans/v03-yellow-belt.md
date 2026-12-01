@@ -1,6 +1,6 @@
 # 0.3 Yellow Belt workflow and delivery plan
 
-Updated 2026-11-28. This is the implementation queue for the
+Updated 2026-12-01. This is the implementation queue for the
 [roadmap's 0.3 gate](../roadmap.md). [Current status](../STATUS.md) separates
 published behavior, unreleased additions and parked work.
 
@@ -51,16 +51,40 @@ needs its own eligible cohort and follow-up rules.
 The course's installed 0.2.0 rejected the FLO 0.5.0 generic starter export.
 The local 0.2.2 release wheel accepted it with an explicit step mapping. Both
 releases declare Python 3.14 support. The course and optional workbook target
-Python 3.15. The installed course environment imported 0.2.0 under 3.15,
-which leaves declared support and clean-install verification open. The generic
-starter has illustrative estimates and placeholder steps. Riverside's own
-export, SVG, notebook and A3 reference still need a joint rerun.
+Python 3.15. The installed course environment imported 0.2.0 under 3.15.
+At the time of the audit, the generic starter was the verified projection
+fixture, and declared runtime support and the joint course rerun were open.
+
+### 2026-12-01 smoke check and boundary verification
+
+The current course checkout now pins LSS4PY 0.2.2. A fresh locked Python 3.15
+learner environment ran the Riverside smoke check and the prepared marimo
+notebook. The check reproduced the introductory two-day referral and the
+three AP17 hand checks (0 days, 6 days, and one unresolved). It exported the
+worked referral model and both SVG views, saved a source-linked observation
+table and Box 3 reference, and verified a clean regeneration against the
+saved evidence. The published 0.2.2 wheel declares Python 3.14 support. The 0.3
+candidate declares Python 3.14 and 3.15 support, and CI and release workflows
+verify the same wheel on both. The learner environment stays pinned to 3.15.
+The SPPM render passed visual inspection. Long labels overlap in the FLO 0.5.0
+swimlane render, which still needs print verification after a renderer fix.
+
+A replay of the investigation extract left all 547 late-recorded completions
+unresolved at the initial cutoff and visible by the investigation cutoff.
+Regression checks cover duplicate and conflicting records, missing model
+steps, stale revisions, changed evidence bytes, and the supplied packet
+practice routes. The standard completed route gives stage first-pass counts
+4/6 and 5/6, a stage product of 5/9, and observed end-to-end first-pass success
+of 3/6. The unresolved packet remains in the practice inventory. The existing
+binary-funnel API now returns the completed count with its endpoint fraction.
+The route practice currently lives in the course checker. Reusable route
+analytics and the full cohort and teaching acceptance remain open.
 
 ## Remaining work, in order
 
 | Work item | Lead and required acceptance | Engineer-days |
 | --- | --- | ---: |
-| **1. Align and verify the learner environment (YBW-01)** | Course and LSS4PY. Select one supported Python, FLO, LSS4PY and notebook dependency set. Start with 0.2.2 as the candidate for FLO 0.5.0 compatibility. Test an aligned 3.14 course environment or qualify a release for 3.15 if the course keeps it. Update course and workbook pins as applicable. In a fresh environment install the exact wheel, verify imports and JSON projection, and run the documented prepare and marimo launch commands with recovery instructions. | 2–3 |
+| **1. Align and verify the learner environment (YBW-01)** | Course and LSS4PY. Use the locked 3.15 learner environment with FLO 0.5.0. Verify the same LSS4PY release wheel on 3.14 and 3.15. Update the course and workbook to the published wheel that declares 3.15 support. In a fresh learner environment install that exact wheel, verify imports and JSON projection, and run the documented prepare and marimo launch commands with recovery instructions. | 2–3 |
 | **2. Deliver the Riverside Box 3 journey (YBW-02/03/04/05)** | Course/data leads cohort and notebook work, FLO leads the model/export, and LSS4PY verifies analytics and evidence. Pin OPS-I, select the denominator and observation cutoff, and join to the first recorded administrative completion with deterministic handling of same-date events. Retain a row per referral, the selected event ID, eligibility, recorded completions, exclusions and unresolved cases. Derive calendar-day durations on Polars Date columns, then run released `describe` on a collected table. Independently reproduce the two-day hand check and cohort counts. Validate a revisioned Riverside FLO source with stable step IDs, roles, handoffs, branches, parallel work and clarification/rework. Verify portable JSON, explicit activity mapping, SVG for notebook and print, and the labeled observation table and A3 reference together. Extend the verified journey with observed touch time/PCE when the observation packet lands, using explicit value-add inputs and the taught denominator. | 4–7 |
 | **3. Close deadline and route-yield gaps (YBW-03)** | LSS4PY and course/data. Define the deadline clock, eligibility, and policy for cases unresolved at cutoff before applying `deadline_performance`, which requires complete numeric endpoints. Build the packet-check fixture and a reusable first-pass and route-specific rolled-yield path. Define route membership, stage entrants, conditional denominators, retries and incomplete follow-up. Keep stage and route counts and case-level exclusions inspectable. Independently check branches, repeated attempts, unfinished and empty populations, and distinguish a stage-product estimate from observed end-to-end first-pass success. Demonstrate DPU/DPMO via `process_yield` with declared units and opportunities. | 3–6 |
 | **4. Deliver checked summaries and displays (YBW-03/06)** | Course and LSS4PY. Use `describe` and `distribution_profile` for descriptive and histogram results, Polars for categorical counts and denominators, and Matplotlib for Pareto, scatter and time-ordered displays. Check sample SD, the chosen quartile/percentile convention, missingness, strata and pooled comparisons. Export the chart inputs with group, order, units and source references. Inspect the labeled artifacts. | 2–4 |

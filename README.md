@@ -1,6 +1,6 @@
 # LSS4PY
 
-LSS4PY is a Python 3.14 Lean Six Sigma utility library for the current Yellow Belt slice.
+LSS4PY is a Lean Six Sigma utility library for the current Yellow Belt slice.
 
 It is focused on repeatable process metrics, yield calculations, and descriptive statistics.
 
@@ -146,7 +146,7 @@ Branch-aware wait time and process-cycle efficiency remain planned work.
 
 ### Requirements
 
-- Python 3.14
+- Python 3.14 or 3.15. The Yellow Belt learner environment pins Python 3.15.
 - `uv`
 
 ### Install
@@ -291,7 +291,9 @@ case_lead_time = lead_time(events, process_model=process, unit="hours")
 
 - `created_to_booked_yield(data, ..., process_model=None)` returns first-stage conversion yield.
 - `booked_to_completed_yield(data, ..., process_model=None)` returns second-stage conversion yield.
-- `rolled_yield(data, ..., process_model=None)` returns end-to-end rolled yield.
+- `rolled_yield(data, ..., process_model=None)` returns completed-to-created funnel
+  conversion with endpoint counts and the intermediate booking count. Attempt
+  records are required for first-pass measures.
 
 See the [defect/rework yield guide](docs/defect-yield.md) for the separate
 `process_yield` counting contract, denominator definitions, R mapping, and example.

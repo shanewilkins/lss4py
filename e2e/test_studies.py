@@ -135,6 +135,8 @@ def test_intake_baseline(fixtures, read_csv, backend, expected, export_json):
     assert exported["created_booked"]["denominator"] == 4
     assert exported["booked_completed"]["numerator"] == 2
     assert exported["booked_completed"]["denominator"] == 3
+    assert exported["rolled"]["numerator"] == 2
+    assert exported["rolled"]["denominator"] == 4
     for field in ("mean", "median", "std"):
         assert exported["summary"][field] == pytest.approx(baseline[f"lead_{field}"])
     assert exported["lead"]["unit"] == exported["wait"]["unit"] == "hours"
