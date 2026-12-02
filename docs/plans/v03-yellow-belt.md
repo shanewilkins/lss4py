@@ -1,6 +1,6 @@
 # 0.3 Yellow Belt workflow and delivery plan
 
-Updated 2026-12-01. This is the implementation queue for the
+Updated 2026-12-02. This is the implementation queue for the
 [roadmap's 0.3 gate](../roadmap.md). [Current status](../STATUS.md) separates
 published behavior, unreleased additions and parked work.
 
@@ -77,8 +77,15 @@ practice routes. The standard completed route gives stage first-pass counts
 4/6 and 5/6, a stage product of 5/9, and observed end-to-end first-pass success
 of 3/6. The unresolved packet remains in the practice inventory. The existing
 binary-funnel API now returns the completed count with its endpoint fraction.
-The route practice currently lives in the course checker. Reusable route
-analytics and the full cohort and teaching acceptance remain open.
+The December 2 route-yield slice adds the reusable
+[`route_yield` contract](../defect-yield.md#first-pass-and-rolled-yield-by-route),
+installed-wheel checks for the pinned fixture, and a Box 3 marimo companion.
+The course checker retains its independent reference calculation.
+The [deadline follow-up slice](../deadline-followup.md) adds calendar-date
+classification and a Box 3 companion with six synthetic referrals and a
+2/3 mature, evaluable miss fraction. The course still needs to confirm the
+operational Riverside target and coverage before applying the measure to
+the full cohort. Full teaching acceptance remains open.
 
 ## Remaining work, in order
 
@@ -86,7 +93,7 @@ analytics and the full cohort and teaching acceptance remain open.
 | --- | --- | ---: |
 | **1. Align and verify the learner environment (YBW-01)** | Course and LSS4PY. Use the locked 3.15 learner environment with FLO 0.5.0. Verify the same LSS4PY release wheel on 3.14 and 3.15. Update the course and workbook to the published wheel that declares 3.15 support. In a fresh learner environment install that exact wheel, verify imports and JSON projection, and run the documented prepare and marimo launch commands with recovery instructions. | 2–3 |
 | **2. Deliver the Riverside Box 3 journey (YBW-02/03/04/05)** | Course/data leads cohort and notebook work, FLO leads the model/export, and LSS4PY verifies analytics and evidence. Pin OPS-I, select the denominator and observation cutoff, and join to the first recorded administrative completion with deterministic handling of same-date events. Retain a row per referral, the selected event ID, eligibility, recorded completions, exclusions and unresolved cases. Derive calendar-day durations on Polars Date columns, then run released `describe` on a collected table. Independently reproduce the two-day hand check and cohort counts. Validate a revisioned Riverside FLO source with stable step IDs, roles, handoffs, branches, parallel work and clarification/rework. Verify portable JSON, explicit activity mapping, SVG for notebook and print, and the labeled observation table and A3 reference together. Extend the verified journey with observed touch time/PCE when the observation packet lands, using explicit value-add inputs and the taught denominator. | 4–7 |
-| **3. Close deadline and route-yield gaps (YBW-03)** | LSS4PY and course/data. Define the deadline clock, eligibility, and policy for cases unresolved at cutoff before applying `deadline_performance`, which requires complete numeric endpoints. Build the packet-check fixture and a reusable first-pass and route-specific rolled-yield path. Define route membership, stage entrants, conditional denominators, retries and incomplete follow-up. Keep stage and route counts and case-level exclusions inspectable. Independently check branches, repeated attempts, unfinished and empty populations, and distinguish a stage-product estimate from observed end-to-end first-pass success. Demonstrate DPU/DPMO via `process_yield` with declared units and opportunities. | 3–6 |
+| **3. Close deadline and route-yield gaps (YBW-03)** | LSS4PY and course/data. Verify the operational deadline clock, eligibility and coverage in the course before applying the new `deadline_followup` path to a full cohort. Use `deadline_performance` for the existing complete numeric fixed-deadline case. Build the packet-check fixture and a reusable first-pass and route-specific rolled-yield path. Define route membership, stage entrants, conditional denominators, retries and incomplete follow-up. Keep stage and route counts and case-level exclusions inspectable. Independently check branches, repeated attempts, unfinished and empty populations, and distinguish a stage-product estimate from observed end-to-end first-pass success. Demonstrate DPU/DPMO via `process_yield` with declared units and opportunities. | 3–6 |
 | **4. Deliver checked summaries and displays (YBW-03/06)** | Course and LSS4PY. Use `describe` and `distribution_profile` for descriptive and histogram results, Polars for categorical counts and denominators, and Matplotlib for Pareto, scatter and time-ordered displays. Check sample SD, the chosen quartile/percentile convention, missingness, strata and pooled comparisons. Export the chart inputs with group, order, units and source references. Inspect the labeled artifacts. | 2–4 |
 | **5. Deliver null-model and sampling examples (YBW-07)** | Course with LSS4PY verification. Use plain Python for exact Lady Tasting Tea enumeration and NumPy/SciPy for standard-normal calculations and seeded sampling/randomization. Keep the assignment space, statistic, tail and counting convention, generator, seeds and sampled assignments visible. Verify the exact answer independently and demonstrate finite-simulation variation and repeatability. | 1–2 |
 | **6. Deliver introductory interval and t workflows (YBW-08)** | Book/course supplies reviewed STUDY designs. LSS4PY and course verify `mean_confidence_interval` and explicit SciPy paths for one-sample, paired and independent tests and mean-difference intervals. Retain pair IDs, target, units, eligibility/exclusions, confidence level, alternative, variance policy, sample sizes, effect estimate, interval and test output. Verify reference answers, invalid/degenerate inputs and interpretation against a practical threshold. Keep the nonrandom operational pilot separate from the controlled teaching designs. | 2–4 |

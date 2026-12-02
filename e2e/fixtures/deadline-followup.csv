@@ -1,0 +1,7 @@
+case_id,start_date,due_date,covered_through,event_id,occurred_date,recorded_date
+exact-date,2026-01-05,2026-01-12,2026-01-12,EX-01,2026-01-11,2026-01-12
+recorded-late,2026-01-05,2026-01-09,2026-01-12,EX-02,2026-01-08,2026-01-10
+covered-no-record,2026-01-05,2026-01-10,2026-01-12,,,
+coverage-gap,2026-01-05,2026-01-10,2026-01-08,,,
+early-on-time,2026-01-08,2026-01-14,,EX-05,2026-01-10,2026-01-11
+pending,2026-01-08,2026-01-14,2026-01-12,,,

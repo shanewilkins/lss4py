@@ -39,12 +39,14 @@ assert metadata["belt_level"] == "white"
 | `process_stability`, `special_cause_monitoring` | `control_chart` | `numeric` | `sequential_observational` |
 | `reconstruct_orders` | `reconstruct_orders` | `numeric_activity_log` | `observational` |
 | `fixed_deadline` | `deadline_performance` | `numeric` | `observational` |
+| `deadline_followup` | `deadline_followup` | `recorded_calendar_date` | `observational` |
 | `elapsed_time` | `lead_time` | `timestamps`, `interval_event_log` | `observational` |
 | `waiting_time` | `wait_time` | `numeric_duration` | `observational` |
 | `value_add_share` | `process_cycle_efficiency` | `numeric_duration` | `observational` |
 | `demand_pace` | `takt_time` | `scalar` | `planning` |
 | `stage_conversion` | `booked_to_completed_yield`, `created_to_booked_yield` | `binary_stage_outcome` | `observational` |
 | `overall_conversion` | `rolled_yield` | `binary_stage_outcome` | `observational` |
+| `route_first_pass` | `route_yield` | `ordered_stage_attempt` | `observational` |
 
 All filters use exact tags. Omitted filters match any registered value;
 `get_candidates()` enumerates the catalog in alphabetical method order. Unknown

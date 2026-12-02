@@ -17,7 +17,7 @@ import json
 from abc import ABC
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
-from typing import Any, Literal, Self, TypeVar
+from typing import Any, Literal, Self, TypedDict, TypeVar
 
 import numpy as np
 
@@ -232,6 +232,52 @@ class YieldResult(AnalyticalResult):
         return base
 
 
+DeadlineStatus = Literal["on_time", "missed", "pending", "insufficient_evidence"]
+
+
+class DeadlineCase(TypedDict):
+    """Evidence and denominator membership for one eligible case."""
+
+    case_id: str
+    start_date: str
+    due_date: str
+    covered_through: str | None
+    event_id: str | None
+    occurred_date: str | None
+    recorded_date: str | None
+    status: DeadlineStatus
+    in_denominator: bool
+    reason: str
+
+
+@dataclass(slots=True)
+class DeadlineFollowupResult(AnalyticalResult):
+    """As-of deadline outcomes and the miss fraction among mature, evaluable cases."""
+
+    schema_version: str = "1.0"
+    as_of: str = ""
+    cases: list[DeadlineCase] = field(default_factory=list)
+    status_counts: dict[DeadlineStatus, int] = field(default_factory=dict)
+    mature_count: int = 0
+    evaluable_count: int = 0
+    miss_count: int = 0
+    miss_rate: float | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize case classifications and the reconciled headline rate."""
+        return {
+            **AnalyticalResult.to_dict(self),
+            "schema_version": self.schema_version,
+            "as_of": self.as_of,
+            "cases": self.cases,
+            "status_counts": self.status_counts,
+            "mature_count": self.mature_count,
+            "evaluable_count": self.evaluable_count,
+            "miss_count": self.miss_count,
+            "miss_rate": self.miss_rate,
+        }
+
+
 @dataclass(slots=True)
 class DefectYieldResult(AnalyticalResult):
     """Opportunity-based defect/rework estimates under a shared counting denominator.
@@ -278,6 +324,61 @@ class DefectYieldResult(AnalyticalResult):
             }
         )
         return base
+
+
+class RouteAttempt(TypedDict):
+    """A recorded pass or return with its source identity and ordinal."""
+
+    attempt_id: str
+    attempt: int
+    result: Literal["pass", "return"]
+
+
+class RoutePacket(TypedDict):
+    """Retained packet route, completion status and ordered stage histories."""
+
+    route: str
+    completed: bool
+    attempts_by_stage: dict[str, list[RouteAttempt]]
+
+
+class RouteStageYield(TypedDict):
+    """First-pass evidence for one required stage in a completed route cohort."""
+
+    stage_id: str
+    eligible: int
+    first_pass: int
+    first_pass_packet_ids: list[str]
+    first_pass_yield: float | None
+
+
+class RouteYieldSummary(TypedDict):
+    """Separate a stage-product estimate from observed joint first-pass success."""
+
+    completed_packet_ids: list[str]
+    unresolved_packet_ids: list[str]
+    stages: list[RouteStageYield]
+    rolled_throughput_yield: float | None
+    end_to_end_first_pass_packet_ids: list[str]
+    observed_end_to_end_first_pass: float | None
+
+
+@dataclass(slots=True)
+class RouteYieldResult(AnalyticalResult):
+    """First-pass and rolled yield by route, with packet and attempt evidence."""
+
+    schema_version: str = "1.0"
+    packets: dict[str, RoutePacket] = field(default_factory=dict)
+    routes: dict[str, RouteYieldSummary] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize the named route summaries and retained source identities."""
+        return {
+            **AnalyticalResult.to_dict(self),
+            "schema_version": self.schema_version,
+            "packets": self.packets,
+            "routes": self.routes,
+        }
 
 
 @dataclass(slots=True)

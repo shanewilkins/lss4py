@@ -16,7 +16,9 @@ evidence](docs/assessments/v022-canonicalization-evidence.md), and
 
 The checkout also contains **unreleased 0.3 work**: `control_chart`,
 `ControlChartResult`, `plot_control_chart`, `capability_study` and
-`CapabilityStudyResult`. These are absent from the published 0.2.2 release;
+`CapabilityStudyResult`, plus `route_yield` and `RouteYieldResult`. The checkout
+also supports [deadline follow-up](docs/deadline-followup.md). These are absent
+from the published 0.2.2 release;
 package metadata still identifying as 0.2.2 does not imply otherwise.
 Taguchi quality-loss work also exists in the checkout as **parked, unreleased
 work in progress**, outside the Yellow Belt/0.3 gate. The 0.3 path centers on a

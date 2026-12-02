@@ -21,6 +21,7 @@ METHODS = {
     "mean_confidence_interval",
     "describe",
     "distribution_profile",
+    "deadline_followup",
     "deadline_performance",
     "lead_time",
     "wait_time",
@@ -29,6 +30,7 @@ METHODS = {
     "created_to_booked_yield",
     "booked_to_completed_yield",
     "rolled_yield",
+    "route_yield",
     "process_yield",
 }
 

@@ -85,3 +85,58 @@ backend, column choices, missingness policy, assumptions, and interpretation.
 `tests/test_defect_yield.py` executes this example across eager backends and checks
 genuine R references. The installed-wheel study reads CSV counts and exports JSON
 in isolated base and pandas-extra installations.
+
+## First-pass and rolled yield by route
+
+Use `route_yield` for a prepared packet inventory and ordered stage
+attempts. The packet table supplies unique text `packet_id`, a declared
+`route`, and Boolean `completed`. The attempt table supplies unique text
+`attempt_id`, parent `packet_id`, `stage_id`, integer `attempt`, and a
+`result` of `pass` or `return`. Number the attempts from one for each
+packet and stage. Declare each route's required stages in order. Use another
+route for a different set of stages.
+
+```python
+from pathlib import Path
+
+import polars as pl
+
+from lss4py import route_yield
+
+inputs = Path("e2e/fixtures/riverside-route-yield")
+packets = pl.read_csv(inputs / "packets.csv").with_columns(
+    pl.col("completed_local").is_not_null().alias("completed")
+)
+attempts = pl.read_csv(inputs / "packet_attempts.csv")
+result = route_yield(
+    packets,
+    attempts,
+    route_stages={
+        "standard": ["packet_check", "completion_verify"],
+        "additional_verification": ["packet_check", "additional_verify", "completion_verify"],
+    },
+    cohort="January 12 practice packets observed through noon",
+)
+standard = result.routes["standard"]
+assert standard["stages"][0]["first_pass"] == 4
+assert standard["stages"][0]["eligible"] == 6
+assert standard["unresolved_packet_ids"] == ["OBS-08"]
+assert standard["observed_end_to_end_first_pass"] == 3 / 6
+```
+
+Each stage fraction uses the same completed-packet denominator within its route.
+The standard route's stage product is `(4/6) × (5/6) = 5/9`. Its observed joint
+fraction is `3/6` because three packets passed both stages on their first attempt.
+The result keeps the unresolved packet in the inventory with its attempts.
+Routes with zero completed packets report unavailable fractions.
+
+Select the observation window and declare routes before calling. Stage attempts
+must be consecutive, with returns followed by at most one pass. Recorded progress
+requires the preceding stages to have passed. The supplied completion flag fixes
+the denominator, and a completed packet must have a pass for each required stage.
+The route declaration and attempt ordinals define order. Keep timestamps in the
+source data for elapsed-time questions.
+
+`RouteYieldResult` restores from its serialized payload and can be captured in an
+`AnalysisBundle`. Link the result to the packet and attempt inputs. When they use
+different dataframe backends, include both backend versions in the bundle.

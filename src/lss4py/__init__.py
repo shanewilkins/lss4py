@@ -2,6 +2,7 @@ from lss4py._kernels.capability import capability_indices
 from lss4py._kernels.capability_study import capability_study
 from lss4py._kernels.control_chart import control_chart
 from lss4py._kernels.data_quality import normalize_data, validate_data
+from lss4py._kernels.deadline import deadline_followup
 from lss4py._kernels.defect_yield import process_yield
 from lss4py._kernels.descriptive import describe
 from lss4py._kernels.distribution import distribution_profile
@@ -9,6 +10,7 @@ from lss4py._kernels.inference import mean_confidence_interval
 from lss4py._kernels.orders import deadline_performance, validate_order_summary
 from lss4py._kernels.quality_loss import quality_loss, quality_loss_analysis
 from lss4py._kernels.reconstruction import reconstruct_orders
+from lss4py._kernels.route_yield import route_yield
 from lss4py._kernels.timing import (
     lead_time,
     process_cycle_efficiency,
@@ -36,6 +38,7 @@ from lss4py.domain import (
     DataContract,
     DataIssue,
     DataValidationReport,
+    DeadlineFollowupResult,
     DefectYieldResult,
     DescriptiveResult,
     DistributionProfileResult,
@@ -56,6 +59,7 @@ from lss4py.domain import (
     ProcessModelIR,
     ProcessStepIR,
     QualityLossResult,
+    RouteYieldResult,
     Specification,
     StageBindingsIR,
     TimingResult,
@@ -101,6 +105,7 @@ __all__ = [
     "OrderSummaryContract",
     "YieldResult",
     "TimingResult",
+    "deadline_followup",
     "deadline_performance",
     "validate_order_summary",
     "AnalysisBundle",
@@ -133,7 +138,9 @@ __all__ = [
     "DescriptiveResult",
     "DistributionProfileResult",
     "MeanCIResult",
+    "DeadlineFollowupResult",
     "DefectYieldResult",
+    "RouteYieldResult",
     "describe",
     "distribution_profile",
     "mean_confidence_interval",
@@ -159,6 +166,7 @@ __all__ = [
     "ProcessStepIR",
     "process_cycle_efficiency",
     "rolled_yield",
+    "route_yield",
     "process_yield",
     "StageBindingsIR",
     "Specification",

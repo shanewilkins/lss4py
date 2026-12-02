@@ -11,7 +11,7 @@ import hashlib
 import json
 import math
 import re
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -144,6 +144,17 @@ RESULT_FIELDS = {
     "OrderReconstructionResult": set(),
     "TimingResult": {"values", "unit", "keys", "percentiles"},
     "YieldResult": {"value", "unit", "numerator", "denominator", "method"},
+    "DeadlineFollowupResult": {
+        "schema_version",
+        "as_of",
+        "cases",
+        "status_counts",
+        "mature_count",
+        "evaluable_count",
+        "miss_count",
+        "miss_rate",
+    },
+    "RouteYieldResult": {"schema_version", "packets", "routes"},
     "DefectYieldResult": {
         "schema_version",
         "yield_fraction",
@@ -313,6 +324,8 @@ METHODS = {
         "rolled_yield",
     },
     "DefectYieldResult": {"process_yield"},
+    "RouteYieldResult": {"route_yield"},
+    "DeadlineFollowupResult": {"deadline_followup"},
     "DescriptiveResult": {"describe"},
     "DistributionProfileResult": {"distribution_profile"},
     "MeanCIResult": {"mean_confidence_interval"},
@@ -399,6 +412,284 @@ def _close(actual: Any, expected: float, label: str) -> None:
     """Check internally derived quantities with a documented float64 tolerance."""
     _require(_number(actual), f"Invalid derived field: {label}.")
     _require(math.isclose(actual, expected, rel_tol=1e-12, abs_tol=1e-12), f"Inconsistent {label}.")
+
+
+def _deadline_date(value: Any, label: str) -> str:
+    """Validate canonical calendar dates before using ISO string order."""
+    _require(_text(value), f"Missing {label} date.")
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError as exc:
+        raise BundleValidationError(f"Invalid {label} date.") from exc
+    _require(parsed.isoformat() == value, f"Invalid {label} date.")
+    return value
+
+
+def _deadline_event(case: dict, start: str, cutoff: str, event_ids: set[str]) -> str | None:
+    identifier, occurred, recorded = (
+        case[key] for key in ("event_id", "occurred_date", "recorded_date")
+    )
+    if identifier is occurred is recorded is None:
+        return None
+    _require(
+        _text(identifier) and identifier not in event_ids, "Invalid or duplicate deadline event ID."
+    )
+    event_ids.add(identifier)
+    _deadline_date(occurred, "event occurrence")
+    _deadline_date(recorded, "event recording")
+    _require(start <= occurred <= recorded <= cutoff, "Deadline event is outside its date bounds.")
+    return recorded
+
+
+def _deadline_classification(
+    due: str, cutoff: str, covered: str | None, recorded: str | None
+) -> tuple[str, str]:
+    """Reconstruct the disposition implied by the neutral saved evidence."""
+    if recorded is not None and recorded <= due:
+        return "on_time", "recorded_by_due_date"
+    if due > cutoff:
+        return "pending", "deadline_not_elapsed"
+    if covered is None or covered < due:
+        return "insufficient_evidence", "coverage_gap_at_due_date"
+    return "missed", "recorded_after_due_date" if recorded else "no_record_by_due_date"
+
+
+def _deadline_case(case: Any, cutoff: str, case_ids: set[str], event_ids: set[str]) -> bool:
+    _object(
+        case,
+        {
+            "case_id",
+            "start_date",
+            "due_date",
+            "covered_through",
+            "event_id",
+            "occurred_date",
+            "recorded_date",
+            "status",
+            "in_denominator",
+            "reason",
+        },
+        "deadline case",
+    )
+    key = case["case_id"]
+    _require(_text(key) and key not in case_ids, "Invalid or duplicate deadline case ID.")
+    case_ids.add(key)
+    start = _deadline_date(case["start_date"], "case start")
+    due = _deadline_date(case["due_date"], "case due")
+    _require(start <= cutoff and start <= due, "Deadline case dates are out of order.")
+    coverage = case["covered_through"]
+    if coverage is not None:
+        _require(
+            start <= _deadline_date(coverage, "coverage") <= cutoff, "Invalid deadline coverage."
+        )
+    recorded = _deadline_event(case, start, cutoff, event_ids)
+    status, reason = _deadline_classification(due, cutoff, coverage, recorded)
+    _require((case["status"], case["reason"]) == (status, reason), "Inconsistent deadline outcome.")
+    mature = due <= cutoff
+    _require(
+        case["in_denominator"] is (mature and status in ("on_time", "missed")),
+        "Inconsistent deadline denominator membership.",
+    )
+    return mature
+
+
+def _deadline(result: dict) -> None:
+    """Reconcile the saved headline and classifications against retained case evidence."""
+    _require(result["schema_version"] == "1.0", "Unsupported deadline follow-up schema.")
+    cutoff = _deadline_date(result["as_of"], "extract")
+    parameters = result["provenance"]["parameters"]
+    _require(
+        all(
+            parameters.get(key) == expected
+            for key, expected in {
+                "as_of": cutoff,
+                "clock": "calendar_date_end_of_day",
+                "completion_basis": "recorded_date",
+                "denominator": "mature_evaluable_cases",
+                "missing": "explicit_followup",
+            }.items()
+        ),
+        "Inconsistent deadline follow-up parameters.",
+    )
+    _require(
+        _text(parameters.get("boundary")) and _text(parameters.get("cohort")),
+        "Deadline follow-up requires boundary and cohort.",
+    )
+    cases = result["cases"]
+    _require(
+        isinstance(cases, list) and parameters.get("observation_count") == len(cases),
+        "Invalid deadline case inventory.",
+    )
+    case_ids: set[str] = set()
+    event_ids: set[str] = set()
+    counts = dict.fromkeys(("on_time", "missed", "pending", "insufficient_evidence"), 0)
+    mature = 0
+    for case in cases:
+        mature += _deadline_case(case, cutoff, case_ids, event_ids)
+        counts[case["status"]] += 1
+    saved_counts = result["status_counts"]
+    _object(saved_counts, set(counts), "deadline counts")
+    _count_fields(saved_counts, tuple(counts))
+    _require(saved_counts == counts, "Inconsistent deadline outcome counts.")
+    evaluable = sum(case["in_denominator"] for case in cases)
+    _count_fields(result, ("mature_count", "evaluable_count", "miss_count"))
+    _require(
+        (result["mature_count"], result["evaluable_count"], result["miss_count"])
+        == (mature, evaluable, counts["missed"]),
+        "Inconsistent headline deadline counts.",
+    )
+    if evaluable:
+        _close(result["miss_rate"], counts["missed"] / evaluable, "deadline miss rate")
+    else:
+        _require(result["miss_rate"] is None, "Empty evaluable deadline rate must be unavailable.")
+
+
+def _attempt_history(history: Any, attempt_ids: set[str]) -> None:
+    """Check the explicitly retained attempt order and unique source identities."""
+    _require(isinstance(history, list) and bool(history), "Invalid route attempt history.")
+    for ordinal, attempt in enumerate(history, 1):
+        _object(attempt, {"attempt_id", "attempt", "result"}, "route attempt")
+        identifier = attempt["attempt_id"]
+        _require(_text(identifier) and identifier not in attempt_ids, "Invalid route attempt ID.")
+        attempt_ids.add(identifier)
+        _require(
+            _integer(attempt["attempt"]) and attempt["attempt"] == ordinal,
+            "Nonconsecutive route attempt ordinal.",
+        )
+        _require(
+            attempt["result"] == "return"
+            or (ordinal == len(history) and attempt["result"] == "pass"),
+            "Invalid route attempt outcome or retry after pass.",
+        )
+
+
+def _route_packet_history(packet: Any, declarations: dict, attempt_ids: set[str]) -> None:
+    """Reject an undeclared stage or progress without prerequisite passes."""
+    _object(packet, {"route", "completed", "attempts_by_stage"}, "route packet")
+    route, complete, histories = packet["route"], packet["completed"], packet["attempts_by_stage"]
+    _require(_text(route) and route in declarations, "Undeclared packet route.")
+    _require(type(complete) is bool and isinstance(histories, dict), "Invalid packet evidence.")
+    stages = declarations[route]
+    _require(set(histories).issubset(stages), "Ineligible stage in packet evidence.")
+    preceding_pass = True
+    for stage in stages:
+        if stage in histories:
+            _require(preceding_pass, "Route stage lacks a preceding pass.")
+            _attempt_history(histories[stage], attempt_ids)
+            preceding_pass = histories[stage][-1]["result"] == "pass"
+        else:
+            preceding_pass = False
+    _require(not complete or preceding_pass, "Completed route packet lacks a stage pass.")
+
+
+def _route_stage(item: Any, stage: str, complete: list[str], packets: dict) -> set[str]:
+    """Reconcile saved stage counts and first-pass identities with retained attempts."""
+    _object(
+        item,
+        {"stage_id", "eligible", "first_pass", "first_pass_packet_ids", "first_pass_yield"},
+        "route stage",
+    )
+    passing = [
+        key for key in complete if packets[key]["attempts_by_stage"][stage][0]["result"] == "pass"
+    ]
+    _require(item["stage_id"] == stage, "Route stage order differs from declaration.")
+    _count_fields(item, ("eligible", "first_pass"))
+    _require(item["eligible"] == len(complete), "Inconsistent route stage denominator.")
+    _require(item["first_pass"] == len(passing), "Inconsistent route stage first-pass count.")
+    _require(item["first_pass_packet_ids"] == passing, "Inconsistent first-pass packet IDs.")
+    if complete:
+        _close(item["first_pass_yield"], len(passing) / len(complete), "stage first-pass yield")
+    else:
+        _require(item["first_pass_yield"] is None, "Empty route stage yield must be unavailable.")
+    return set(passing)
+
+
+def _route_summary(summary: Any, stages: list[str], packets: dict) -> None:
+    """Check counts and rates against the supplied route cohort."""
+    _object(
+        summary,
+        {
+            "completed_packet_ids",
+            "unresolved_packet_ids",
+            "stages",
+            "rolled_throughput_yield",
+            "end_to_end_first_pass_packet_ids",
+            "observed_end_to_end_first_pass",
+        },
+        "route summary",
+    )
+    complete = sorted(key for key, packet in packets.items() if packet["completed"])
+    unresolved = sorted(key for key, packet in packets.items() if not packet["completed"])
+    _require(
+        summary["completed_packet_ids"] == complete
+        and summary["unresolved_packet_ids"] == unresolved,
+        "Inconsistent route packet cohorts.",
+    )
+    summaries = summary["stages"]
+    _require(isinstance(summaries, list) and len(summaries) == len(stages), "Invalid route stages.")
+    stage_passes = [
+        _route_stage(item, stage, complete, packets)
+        for item, stage in zip(summaries, stages, strict=True)
+    ]
+    joint = set.intersection(*stage_passes)
+    _require(
+        summary["end_to_end_first_pass_packet_ids"] == sorted(joint), "Inconsistent joint IDs."
+    )
+    if complete:
+        factors = [len(passed) / len(complete) for passed in stage_passes]
+        _close(summary["rolled_throughput_yield"], math.prod(factors), "rolled route yield")
+        _close(
+            summary["observed_end_to_end_first_pass"],
+            len(joint) / len(complete),
+            "observed end-to-end fraction",
+        )
+    else:
+        _require(
+            summary["rolled_throughput_yield"] is None
+            and summary["observed_end_to_end_first_pass"] is None,
+            "Empty route rates must be unavailable.",
+        )
+
+
+def _route_yield(result: dict) -> None:
+    """Validate route declarations, separate table provenance, and result evidence."""
+    _require(result["schema_version"] == "1.0", "Unsupported route yield schema.")
+    packets, routes = result["packets"], result["routes"]
+    parameters = result["provenance"]["parameters"]
+    declarations = parameters.get("route_stages")
+    _require(isinstance(packets, dict) and isinstance(routes, dict), "Invalid route yield records.")
+    _require(isinstance(declarations, dict) and bool(declarations), "Missing route declarations.")
+    _require(routes.keys() == declarations.keys(), "Route declarations and summaries differ.")
+    for route, stages in declarations.items():
+        _require(
+            _text(route)
+            and isinstance(stages, list)
+            and bool(stages)
+            and all(_text(stage) for stage in stages)
+            and len(set(stages)) == len(stages),
+            "Invalid route declaration.",
+        )
+    _require(parameters.get("denominator") == "completed_packets_by_route", "Invalid denominator.")
+    _require(
+        parameters.get("attempt_backend") in ("polars", "pandas", "pyarrow"), "Invalid backend."
+    )
+    _require(_text(parameters.get("attempt_backend_version")), "Missing attempt backend version.")
+    digest = parameters.get("attempt_schema_fingerprint")
+    _require(
+        isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest) is not None,
+        "Invalid attempt schema fingerprint.",
+    )
+    populations: dict[str, dict] = {route: {} for route in declarations}
+    attempt_ids: set[str] = set()
+    for packet_id, packet in packets.items():
+        _require(_text(packet_id), "Invalid route packet ID.")
+        _route_packet_history(packet, declarations, attempt_ids)
+        populations[packet["route"]][packet_id] = packet
+    _count_fields(parameters, ("observation_count", "attempt_count"))
+    _require(parameters["observation_count"] == len(packets), "Inconsistent packet count.")
+    _require(parameters["attempt_count"] == len(attempt_ids), "Inconsistent attempt count.")
+    for route, stages in declarations.items():
+        _route_summary(routes[route], stages, populations[route])
 
 
 def _defect_counts(result: dict) -> None:
@@ -1126,6 +1417,8 @@ RESULT_CHECKS = {
     "TimingResult": _timing,
     "YieldResult": _yield,
     "DefectYieldResult": _defect_yield,
+    "RouteYieldResult": _route_yield,
+    "DeadlineFollowupResult": _deadline,
     "DescriptiveResult": _descriptive,
     "DistributionProfileResult": _distribution_profile,
     "MeanCIResult": _mean_ci,
@@ -1325,7 +1618,7 @@ def _result_context(entry: dict, body: dict) -> None:
             body["software_versions"].get(backend) == parameters["backend_version"],
             "Conflicting backend software version.",
         )
-    _parameter_context(result)
+    _parameter_context(result, body["software_versions"])
     declared = result["provenance"]["parameters"].get("specification")
     if declared is not None:
         linked = [body["specifications"][k] for k in entry["specification_ids"]]
@@ -1343,11 +1636,17 @@ def _result_context(entry: dict, body: dict) -> None:
                 _result_context({**entry, "result": child}, body)
 
 
-def _parameter_context(result: dict) -> None:
-    """Keep output units and defect denominators consistent with saved method arguments."""
+def _parameter_context(result: dict, software_versions: dict) -> None:
+    """Check result-specific declarations against saved method and software context."""
     parameters = result["provenance"]["parameters"]
     if "unit" in parameters and "unit" in result:
         _require(result["unit"] == parameters["unit"], "Result unit differs from parameters.")
+    if result["result_type"] == "RouteYieldResult":
+        _require(
+            software_versions.get(parameters["attempt_backend"])
+            == parameters["attempt_backend_version"],
+            "Missing or conflicting attempt backend software version.",
+        )
     if result["result_type"] == "DefectYieldResult":
         for name in ("opportunities", "units"):
             if name in parameters:
