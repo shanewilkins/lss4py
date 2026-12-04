@@ -1,7 +1,6 @@
 # Moving-range control charts
 
-Implemented in the checkout as unreleased 0.3 work; absent from published 0.2.2.
-See [current status](STATUS.md).
+Available starting in [0.2.3](releases/v0.2.3.md).
 
 `control_chart` provides the first governed statistical-process-control slice:
 an MR(2) chart over adjacent observations. It separates Phase I limit estimation

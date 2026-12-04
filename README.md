@@ -2,116 +2,30 @@
 
 LSS4PY is a Lean Six Sigma utility library for the current Yellow Belt slice.
 
-It is focused on repeatable process metrics, yield calculations, and descriptive statistics.
-
-It is not yet a full SPC, capability, simulation, or deliverables platform.
+Start with the [API guide](docs/api.md) to choose a calculation, inspect its
+result, or draw a chart.
 
 ## Release status
 
-Version **0.2.2** is published and verified from PyPI. It adds the accepted
+Version **0.2.3** makes the current analytical additions available to dependent
+packages, with support for Python 3.14 and 3.15. See the
+[0.2.3 release notes](docs/releases/v0.2.3.md).
+
+Version 0.2.2 introduced the accepted
 canonical Polars analytical boundary without changing governed results. See the
 [0.2.2 release notes](docs/releases/v0.2.2.md), [canonicalization
 evidence](docs/assessments/v022-canonicalization-evidence.md), and
 [migration guide](docs/migration-v0.2.md).
 
-The checkout also contains **unreleased 0.3 work**: `control_chart`,
-`ControlChartResult`, `plot_control_chart`, `capability_study` and
-`CapabilityStudyResult`, plus `route_yield` and `RouteYieldResult`. The checkout
-also supports [deadline follow-up](docs/deadline-followup.md). These are absent
-from the published 0.2.2 release;
-package metadata still identifying as 0.2.2 does not imply otherwise.
-Taguchi quality-loss work also exists in the checkout as **parked, unreleased
-work in progress**, outside the Yellow Belt/0.3 gate. The 0.3 path centers on a
-explicit process measures, descriptive/visual evidence, repeatable null-model
-examples, introductory interval/t comparisons and supplied-chart interpretation; existing analytical additions do not each create a release obligation.
+Version 0.2.3 includes [moving-range charts](docs/control-charts.md),
+[capability studies](docs/capability-study.md),
+[route-specific yield](docs/defect-yield.md#first-pass-and-rolled-yield-by-route),
+and [calendar deadline follow-up](docs/deadline-followup.md).
+The distribution also contains the experimental Taguchi quality-loss code.
+That work remains parked outside the Yellow Belt/0.3 gate. The 0.3 path covers explicit
+process measures, descriptive and visual evidence, repeatable null-model examples,
+introductory comparisons, and supplied-chart interpretation.
 See [current status](docs/STATUS.md) and the [0.3 checklist](docs/plans/v03-yellow-belt.md).
-
-## Published 0.2.2 analytical surface
-
-It includes these public functions:
-
-- `lead_time`
-- `wait_time`
-- `process_cycle_efficiency`
-- `takt_time`
-- `created_to_booked_yield`
-- `booked_to_completed_yield`
-- `rolled_yield`
-- `process_yield` (defect/rework counts, opportunity Yield/FTY/RTY, and DPMO)
-- `describe` (typed descriptive statistics, optionally grouped)
-- `mean_confidence_interval` (mean estimate, t/z interval, and Shapiro-Wilk diagnostic)
-- `distribution_profile` (histogram, ECDF, Q-Q, IQR, shape and optional KDE evidence)
-- `capability_indices` (Cp/Cpk/components/intervals and explicit specification Z)
-- `reconstruct_orders` (declared numeric activity-to-order accounting policy)
-- `validate_order_summary` (prepared numeric order contract and consistency checks)
-- `deadline_performance` (fixed-deadline misses with explicit eligible/ineligible cases)
-
-The [White Belt preview](docs/book-preview.md) includes a runnable cell, rendered
-output and inspectable evidence from pinned prepared observations. `describe`
-supports explicit nearest-rank percentiles and measurement sums;
-`process_cycle_efficiency(aggregation="cohort")` returns a ratio of sums with
-cohort identities and denominator evidence.
-
-See the [descriptive statistics guide](docs/descriptive-statistics.md) and
-[mean confidence interval guide](docs/mean-confidence-interval.md) for examples
-and statistical conventions. The unreleased [capability-study](docs/capability-study.md)
-and [moving-range](docs/control-charts.md) guides describe the checkout additions. The [distribution profile guide](docs/distribution-profile.md)
-documents prepared diagnostic evidence and optional Matplotlib renderers.
-
-It also includes a process-model IR for integrating FLO-derived process structure with observed tabular data:
-
-- `ProcessModelIR`
-- `ProcessStepIR`
-- `ProcessEdgeIR`
-- `MetricBindingsIR`
-- `LeadTimeBindingIR`
-- `StageBindingsIR`
-- `MetricSemanticsIR`
-- `EventLogBindingsIR`
-
-`Specification` and `AnalysisWindow` define reusable, validated CTQs, targets,
-acceptance limits, and analytical context. See the
-[specification guide](docs/specifications.md) for validation rules and an example
-paired with `describe`.
-
-It also includes stable event-log contracts and helpers:
-
-- `EventStream`
-- `IntervalEventLog`
-- `EventLogCSVAdapter`
-- `load_event_log`
-- `CSVTabularAdapter` and `load_csv` for declared-schema CSV inputs
-- `NumericLogContract`, `NumericEventLog`, `NumericEventLogCSVAdapter`, and
-  `load_numeric_event_log` for numeric activity/lifecycle observations
-- `validate_event_log`
-- `map_process`
-
-The [simulation ingestion guide](docs/simulation-ingestion.md) demonstrates all
-current White Belt simulation sources, including numeric operating-clock logs,
-with source hashes, explicit types/identities, and validation evidence.
-
-Interval-event calculations are part of the current stable surface for:
-
-- `lead_time`
-
-`select_analysis` records an explicit practitioner choice without executing it.
-`get_candidates` and `get_analysis` expose method requirements, assumptions, and
-limits without executing analyses. See the [analysis guidance guide](docs/analysis-guidance.md).
-
-`validate_data` returns structured, non-mutating data-quality reports against an
-explicit `DataContract`. `normalize_data` prepares declared columns with auditable,
-opt-in row exclusions. See the [data-quality guide](docs/data-quality.md) for
-schema, key, timestamp, unit, missingness and duplicate policies.
-
-`convert_duration_columns` explicitly prepares seconds/minutes/hours using Pint,
-preserving the native backend and recording conversion evidence on an unchanged
-declared clock. See [duration units](docs/duration-units.md); normalization and
-analytical methods retain their existing unit behavior.
-
-`AnalysisBundle.capture` saves typed analyses with source hashes, selections,
-software versions and linked specifications. Bundles restore without recalculation;
-a standalone standard-library validator supports reviewers without analytical
-dependencies. See the [analysis-bundle guide](docs/analysis-bundles.md).
 
 ## Contract
 
@@ -153,7 +67,7 @@ Branch-aware wait time and process-cycle efficiency remain planned work.
 
 ### Install
 
-These commands run the checkout, including its unreleased additions.
+These commands run the checkout.
 
 ```bash
 uv sync --locked
@@ -282,23 +196,9 @@ case_lead_time = lead_time(events, process_model=process, unit="hours")
 
 ## API Summary
 
-### Basic Process Metrics
-
-- `lead_time(data, ..., process_model=None)` returns per-row elapsed time from start to end timestamps.
-- `wait_time(data, ..., process_model=None)` returns per-row lead time minus active cycle time.
-- `process_cycle_efficiency(data, ..., process_model=None)` returns per-row value-add time divided by lead time.
-- `takt_time(available_time=..., customer_demand=...)` returns a scalar pace target.
-
-### Yield Helpers
-
-- `created_to_booked_yield(data, ..., process_model=None)` returns first-stage conversion yield.
-- `booked_to_completed_yield(data, ..., process_model=None)` returns second-stage conversion yield.
-- `rolled_yield(data, ..., process_model=None)` returns completed-to-created funnel
-  conversion with endpoint counts and the intermediate booking count. Attempt
-  records are required for first-pass measures.
-
-See the [defect/rework yield guide](docs/defect-yield.md) for the separate
-`process_yield` counting contract, denominator definitions, R mapping, and example.
+Find the calculation or plot for a practitioner question in the [API guide](docs/api.md).
+For a complete worked example with evidence, see the [White Belt preview](docs/book-preview.md).
+The following contracts support integration with observed event logs and FLO models.
 
 ### Process Model IR
 
@@ -334,7 +234,6 @@ These areas are not part of the stable book-facing API today:
 - simulation workflows
 - bottleneck workflows
 - before/after comparison workflows
-- reporting bundles
 - branch-aware event-log wait time and process-cycle efficiency
 - automatic `.flo` parsing inside `lss4py`
 
@@ -405,7 +304,7 @@ CI and the release build also require the
 and the candidate LSS4PY wheel. Run it with
 `uv run --locked python tools/check_wheel.py --ecosystem`.
 To verify an already built release artifact without rebuilding it, pass
-`--wheel dist/lss4py-0.2.2-py3-none-any.whl`. Add `--artifacts-dir artifacts/ecosystem`
+`--wheel dist/lss4py-0.2.3-py3-none-any.whl`. Add `--artifacts-dir artifacts/ecosystem`
 to retain per-installation JUnit reports, the tested wheel's SHA-256 and ecosystem
 evidence. CI retains source JUnit/coverage XML and installed-wheel reports for 14 days.
 

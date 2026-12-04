@@ -1,8 +1,8 @@
 # LSS4PY documentation
 
-Start with [current status and continuation](STATUS.md), then the
-[0.3 workflow and delivery plan](plans/v03-yellow-belt.md). The README distinguishes
-published 0.2.2 behavior from unreleased checkout additions.
+Start with the [API guide](api.md) for runnable calls and help choosing a method.
+For release evidence and next work, see [current status](STATUS.md) and the
+[0.3 workflow and delivery plan](plans/v03-yellow-belt.md).
 
 ## Product and engineering contracts
 
@@ -24,9 +24,9 @@ published 0.2.2 behavior from unreleased checkout additions.
   [mean confidence intervals](mean-confidence-interval.md), and
   [distribution profiles/plots](distribution-profile.md).
 - [Capability indices](capability-indices.md) and [defect/rework yield](defect-yield.md).
-- [Unreleased MR charts](control-charts.md), including the
+- [Moving-range charts](control-charts.md), including the
   [worked monitoring script](../examples/yellow_belt/monitoring.py), and
-  [unreleased capability studies](capability-study.md).
+  [capability studies](capability-study.md).
 - [Duration conversion](duration-units.md) and [audited bundles](analysis-bundles.md).
 - [Ecosystem integration](ecosystem-integration.md),
   [FLO-backed book workflow](flo-book-workflow.md), and
@@ -38,7 +38,7 @@ published 0.2.2 behavior from unreleased checkout additions.
 
 ## Release and review evidence
 
-- [0.2.2 release](releases/v0.2.2.md), [0.2.1 release](releases/v0.2.1.md),
+- [0.2.3 release](releases/v0.2.3.md), [0.2.2 release](releases/v0.2.2.md), [0.2.1 release](releases/v0.2.1.md),
   [0.2.0 release](releases/v0.2.0.md), and [v0.2 migration](migration-v0.2.md).
 - [2026-11-05 code review and follow-up completion](assessments/code-review-2026-11-05.md).
 - [0.2.2 canonicalization baseline](assessments/v022-canonicalization-baseline.md)

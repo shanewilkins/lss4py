@@ -1,31 +1,20 @@
 # Current status and continuation
 
-Updated 2026-11-28. Start here for the implemented state; use the
+Updated 2026-12-04. Start here for the implemented state; use the
 [0.3 checklist](plans/v03-yellow-belt.md) for the remaining work and acceptance
 criteria. The [roadmap](roadmap.md) owns release scope and the
 [requirement catalogs](requirements/README.md) own status and criteria.
 
-## Published versus unreleased
+## Package releases and teaching acceptance
 
-**0.2.2 is published and verified from official PyPI.** Its release tag is
-`b35805b9835a5728e62d005fbdb72edbefbe70c8`. It includes the canonical Polars /
-private Pandera boundary, supported eager pandas/Polars/PyArrow inputs, time and
-yield metrics, descriptive/tail statistics, Cp/Cpk/Z, mean inference, distribution
-diagnostics and their optional plots, data quality, specifications, guidance,
-audited bundles, and the scoped book reconstruction route. See the
-[release record](releases/v0.2.2.md).
+[0.2.3](releases/v0.2.3.md) packages the current analytical work for downstream
+use on Python 3.14 and 3.15. It adds moving-range charts with frozen Phase II
+limits, composed capability studies, route-specific first-pass yield and
+calendar deadline follow-up. Use the [API guide](api.md) to choose a method.
 
-**The checkout also contains unreleased 0.3 work:**
-
-- [MR(2) charts](control-charts.md), with Phase I limits, frozen Phase II
-  monitoring, source-pair identity, result-only plotting and genuine R references.
-- [Capability studies](capability-study.md), composing explicit short-/long-term
-  capability, distribution and observed nonconformance evidence with typed
-  restoration. The variation estimator is overall sample standard deviation;
-  sample roles do not establish stability or subgroup design.
-
-Package metadata still says `0.2.2`; it does not make checkout additions available
-in that published wheel. The README separates the two surfaces.
+[0.2.2](releases/v0.2.2.md) introduced the canonical Polars/private Pandera
+boundary for supported eager analytical inputs. Earlier verification records
+identify the source and artifact they tested.
 
 ## Verified baseline
 
@@ -60,18 +49,13 @@ The maintainer's five LSS4PY workflows define the remaining gate:
 
 The 2026-11-28 audit mapped these investigations to existing APIs and recorded
 2,767 passing source tests with five expected failures at revision `7015015`.
-First align the course's Python and package pins, then verify the Riverside
-Box 3 handoff from Polars through the released wheel to the FLO and A3 artifacts.
-Route-specific FPY/RTY is the main reusable analytics gap. The plan also tracks
-the SciPy t examples, instructor-reviewed X-bar/R calculation, and the evidence
-and tooling each team needs for the shared rerun.
+The 0.2.3 package enables the next downstream pin update. The course needs a
+fresh locked rerun with the installed wheel, a verified Riverside Box 3 and A3
+handoff, and student and instructor acceptance.
 
-**Taguchi quality loss is parked work in progress, outside Yellow Belt and the
-0.3 gate by the maintainer's 2026-11-06 scope decision.** Existing kernel, exports,
-typed results, bundle handling, plotting, tests and R fixtures remain intact and
-unreleased. Their presence does not establish completed acceptance or a promise
-to publish them in 0.3. UR-027/TR-026 remain later work without a committed release.
-Do not resume that investigation as the next task.
+Taguchi quality loss remains parked outside the Yellow Belt and 0.3 gates.
+The 0.2.3 distribution contains the experimental code and exports.
+UR-027/TR-026 retain their later acceptance criteria.
 
 Existing MR/capability and other analytical work is retained. Broad inference/SPC
 portfolios, full capability presentation, persistent control plans and full R
