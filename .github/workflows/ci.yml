@@ -218,3 +218,28 @@ jobs:
           path: artifacts/ecosystem
           retention-days: 14
           if-no-files-found: ignore
+
+  # Branch protection requires stable check names across the Python matrix.
+  test-gate:
+    name: test
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every source test job to pass
+        env:
+          MATRIX_RESULT: ${{ needs.test.result }}
+        run: test "$MATRIX_RESULT" = success
+
+  smoke-gate:
+    name: smoke
+    needs: smoke
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every installed-wheel job to pass
+        env:
+          MATRIX_RESULT: ${{ needs.smoke.result }}
+        run: test "$MATRIX_RESULT" = success
