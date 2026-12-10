@@ -2,9 +2,9 @@ version = 1
 revision = 5
 requires-python = ">=3.14, <3.16"
 resolution-markers = [
+    "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'emscripten' and sys_platform != 'win32'",
     "sys_platform == 'win32'",
     "sys_platform == 'emscripten'",
-    "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'emscripten' and sys_platform != 'win32'",
     "python_full_version < '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'emscripten' and sys_platform != 'win32'",
     "platform_python_implementation == 'PyPy' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
@@ -538,11 +538,12 @@ wheels = [
 
 [[package]]
 name = "flo-lang"
-version = "0.5.0"
+version = "0.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
     { name = "jsonschema" },
+    { name = "mpi-theme" },
     { name = "networkx" },
     { name = "opentelemetry-api" },
     { name = "opentelemetry-sdk" },
@@ -552,9 +553,9 @@ dependencies = [
     { name = "rich" },
     { name = "structlog" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/31/cd/992d19f4fd1a52a7ea99ca24b1d004387f27cfa08c122bd58d96e66c95ec/flo_lang-0.5.0.tar.gz", hash = "sha256:a4ef5419ca9b4c009704b80428270fc42988ca61e3cd199bfb1d76496c7c8cd7", size = 710002, upload-time = "2026-10-30T22:22:56.72Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5b/6a/9da405c0b4f55b6361eee5cf0b91abf20c1e11dd8a00ac163d9878a9dd58/flo_lang-0.5.1.tar.gz", hash = "sha256:0b8fe9b8baa94b38bafa697339ab01f6de302a8e7b73114efd2ff0b20c397252", size = 731190, upload-time = "2026-12-10T15:06:50.195Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/53/43/1ba7f8efcbb1466ca25f23fcbdcd3e6759db5eccf179c4d2b24e89cf5808/flo_lang-0.5.0-py3-none-any.whl", hash = "sha256:f3efdbcd03bb6104e5f944604b7d3cd492596410d17a7815407ae3c38dc6df6a", size = 770442, upload-time = "2026-10-30T22:22:54.926Z" },
+    { url = "https://files.pythonhosted.org/packages/48/5d/d6ce7e544f687ee50deea218f92a8b60ad234c5eb2ea06d26089861345f5/flo_lang-0.5.1-py3-none-any.whl", hash = "sha256:ac124569e6e05e8e9c4be9effd6e6bfb9b96db13fed3414c9aafdf6eba396510", size = 790702, upload-time = "2026-12-10T15:06:48.531Z" },
 ]
 
 [[package]]
@@ -954,7 +955,7 @@ wheels = [
 
 [[package]]
 name = "lss4py"
-version = "0.2.3"
+version = "0.2.4"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
@@ -1020,7 +1021,7 @@ dev = [
 requires-dist = [
     { name = "click", specifier = ">=8.1.0" },
     { name = "duckdb", marker = "extra == 'storage'", specifier = ">=1.2.0" },
-    { name = "flo-lang", marker = "extra == 'integration'", specifier = "==0.5.0" },
+    { name = "flo-lang", marker = "extra == 'integration'", specifier = "==0.5.1" },
     { name = "matplotlib", marker = "extra == 'visualization'", specifier = ">=3.10.0" },
     { name = "narwhals", specifier = ">=1.0.0" },
     { name = "numpy", specifier = ">=2.2.0" },
@@ -1211,6 +1212,14 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/52/b8/c63995bebbb9ac9c059350e0fb8c82c2420c85aeca7d34e40aecf3df9281/more_itertools-11.2.1.tar.gz", hash = "sha256:cbf08fd0af284dc69718b9b76a8e6203df624d70209ea511e4219d350c856f63", size = 154133, upload-time = "2026-10-14T18:50:30.407Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5d/57/3c4b1c6f2e0cc29ba023802458ea3d2a996f87085559e4a5f2192d549532/more_itertools-11.2.1-py3-none-any.whl", hash = "sha256:35a7377edd1dd6608dcb2cdf534ded55ea32d49448875ad042cd3f879fb1ded0", size = 74405, upload-time = "2026-10-14T18:50:29.116Z" },
+]
+
+[[package]]
+name = "mpi-theme"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/02/9d/379006f63abc45a7ed0d7824d1928519df96aa6245cb03ab29735ac12267/mpi_theme-0.2.0-py3-none-any.whl", hash = "sha256:02533937d6ea2f52af122ce5cb1e38b77318aca1c1baeb919342eca5ad28c774", size = 1220610, upload-time = "2026-12-05T19:45:51.782Z" },
 ]
 
 [[package]]

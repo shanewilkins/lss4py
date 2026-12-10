@@ -16,7 +16,7 @@ ROOT = Path(__file__).parent / "fixtures/book-model"
 def test_actual_book_model_exports_and_projects_with_the_released_producer():
     """Prove compatibility without a sibling checkout or a replacement FLO parser."""
     flo = import_module("flo")
-    assert metadata.version("flo-lang") == "0.5.0"
+    assert metadata.version("flo-lang") == "0.5.1"
     assert flo.__file__ is not None
     assert Path(flo.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
     manifest = json.loads((ROOT / "manifest.json").read_text())
@@ -106,6 +106,7 @@ def test_real_producer_preserves_selectors_unicode_references_and_empty_relation
     projection = ProcessProjection.from_flo_export(
         payload, source="three-orders", model_revision="v1", step_mapping={"Wash": identifier}
     )
+    assert projection.to_dict()["flo_version"] == metadata.version("flo-lang")
     assert projection.to_dict()["export"] == payload
     node = next(n for n in payload["nodes"] if n["id"] == identifier)
     assert node["cycle_time"] == profile

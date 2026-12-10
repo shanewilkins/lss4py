@@ -7,6 +7,9 @@ criteria. The [roadmap](roadmap.md) owns release scope and the
 
 ## Package releases and teaching acceptance
 
+[0.2.4](releases/v0.2.4.md) updates the optional integration to FLO 0.5.1.
+The Riverside Box 3 rehearsal passed with the release candidate on Python 3.15.
+
 [0.2.3](releases/v0.2.3.md) packages the current analytical work for downstream
 use on Python 3.14 and 3.15. It adds moving-range charts with frozen Phase II
 limits, composed capability studies, route-specific first-pass yield and
@@ -49,7 +52,7 @@ The maintainer's five LSS4PY workflows define the remaining gate:
 
 The 2026-11-28 audit mapped these investigations to existing APIs and recorded
 2,767 passing source tests with five expected failures at revision `7015015`.
-The 0.2.3 package enables the next downstream pin update. The course needs a
+The 0.2.4 package enables the FLO 0.5.1 downstream pin update. The course needs a
 fresh locked rerun with the installed wheel, a verified Riverside Box 3 and A3
 handoff, and student and instructor acceptance.
 

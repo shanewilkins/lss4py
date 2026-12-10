@@ -2,7 +2,7 @@
 
 import math
 import re
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, get_args
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic import ValidationError as SchemaError
@@ -18,6 +18,8 @@ def _nonblank(value: str) -> str:
 
 
 NonBlank = Annotated[str, AfterValidator(_nonblank)]
+ModernFLOVersion = Literal["0.5.0", "0.5.1"]
+MODERN_FLO_VERSIONS = get_args(ModernFLOVersion)
 
 
 class ProducerObject(BaseModel):
@@ -255,7 +257,7 @@ class ProjectionEnvelope(EnvelopeBase):
 
 
 class ModernProjectionEnvelope(EnvelopeBase):
-    flo_version: Literal["0.5.0"]
+    flo_version: ModernFLOVersion
     export: ModernProcessExport
 
 
@@ -264,7 +266,7 @@ def validate_projection(body: object) -> ProjectionEnvelope | ModernProjectionEn
     try:
         model = (
             ModernProjectionEnvelope
-            if isinstance(body, dict) and body.get("flo_version") == "0.5.0"
+            if isinstance(body, dict) and body.get("flo_version") in MODERN_FLO_VERSIONS
             else ProjectionEnvelope
         )
         return model.model_validate(body)

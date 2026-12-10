@@ -99,9 +99,12 @@ def test_installed_actual_model_and_csv_produce_restorable_evidence(tmp_path):
     assert len(policy["classifications"]) == 8
     assert policy["analyst_conventions"]["parallel_activities"] == ["Wash", "Dry"]
     assert bundle.context["numeric_contract"]["unit"] == "minutes"
-    assert bundle.software_versions["flo-lang"] == "0.5.0"
+    assert bundle.software_versions["flo-lang"] == "0.5.1"
+    assert projection.to_dict()["flo_version"] == policy["flo_version"] == "0.5.1"
     assert bundle.context["producer_report"]["error_count"] == 0
-    assert bundle.context["producer_report"]["warning_count"] > 0
+    diagnostics = {item["code"] for item in bundle.context["producer_report"]["diagnostics"]}
+    assert "timing-incomplete" in diagnostics
+    assert "timing-invalid-duration" not in diagnostics
     assert all(c["source_field"] == "value_class" for c in policy["classifications"].values())
     assert bundle.to_json() == AnalysisBundle.from_json(bundle.to_json()).to_json()
     svg = ET.fromstring((output / "modeled-value-stream.svg").read_text())

@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from lss4py.domain import OrderReconstructionPolicy
 from lss4py.errors import ValidationError
 
+from ._process_schema import MODERN_FLO_VERSIONS
 from .process import ProcessProjection, strict_json
 
 
@@ -74,8 +75,9 @@ def derive_reconstruction_policy(
     body = projection.to_dict()
     _check_observed_activities(observed_activities, body["step_mapping"])
     nodes = {node["id"]: node for node in body["export"]["nodes"]}
+    modern = body["flo_version"] in MODERN_FLO_VERSIONS
     classes = {
-        activity: _classification(activity, nodes[step_id], modern=body["flo_version"] == "0.5.0")
+        activity: _classification(activity, nodes[step_id], modern=modern)
         for activity, step_id in body["step_mapping"].items()
     }
     _check_declarations(classes, conventions)
@@ -100,11 +102,7 @@ def derive_reconstruction_policy(
                     activity: {
                         "step_id": body["step_mapping"][activity],
                         "value_class": value,
-                        "source_field": (
-                            "value_class"
-                            if body["flo_version"] == "0.5.0"
-                            else "metadata.value_class"
-                        ),
+                        "source_field": "value_class" if modern else "metadata.value_class",
                     }
                     for activity, value in classes.items()
                 },

@@ -17,6 +17,7 @@ from lss4py.domain import (
 from lss4py.errors import ValidationError
 
 from ._process_schema import (
+    MODERN_FLO_VERSIONS,
     MeasurementProfile,
     ModernProjectionEnvelope,
     ProjectionEnvelope,
@@ -24,7 +25,7 @@ from ._process_schema import (
     validate_projection,
 )
 
-FLO_VERSION = "0.5.0"
+FLO_VERSION = "0.5.1"
 CONTRACT_VERSION = "1.0"
 
 
@@ -133,8 +134,11 @@ class ProcessProjection:
         step_mapping: dict[str, str],
         flo_version: str = FLO_VERSION,
     ) -> ProcessProjection:
-        """Capture FLO's public JSON export with version and identity declarations."""
-        if flo_version == "0.5.0":
+        """Capture FLO's public JSON export with version and identity declarations.
+
+        Pass the actual producer version when it differs from the integration pin.
+        """
+        if flo_version in MODERN_FLO_VERSIONS:
             _portable_evidence(payload)
         return cls(
             strict_json(
@@ -179,10 +183,8 @@ class ProcessProjection:
         body = self.to_dict()
         payload = body["export"]
         nodes = {node["id"]: node for node in payload["nodes"]}
-        edges = [
-            self._project_edge(edge, nodes, modern=body["flo_version"] == "0.5.0")
-            for edge in payload["edges"]
-        ]
+        modern = body["flo_version"] in MODERN_FLO_VERSIONS
+        edges = [self._project_edge(edge, nodes, modern=modern) for edge in payload["edges"]]
         return ProcessModelIR(
             name=payload["process"]["name"],
             steps=[

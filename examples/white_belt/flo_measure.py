@@ -37,8 +37,12 @@ def _model(model_dir):
             (model_dir / name).read_bytes()
         )
     flo = import_module("flo")
-    if metadata.version("flo-lang") != manifest["producer"]["version"]:
-        raise ValidationError("The governed example requires FLO 0.5.0.")
+    flo_version = metadata.version("flo-lang")
+    expected_version = manifest["producer"]["version"]
+    if flo_version != expected_version:
+        raise ValidationError(
+            f"The governed example requires FLO {expected_version}; installed {flo_version}."
+        )
     source = (model_dir / "washnfold.flo").read_text()
     validated, exported = flo.validate(source), flo.export(source)
     if not validated.ok or not exported.ok or exported.value is None:
@@ -53,7 +57,7 @@ def _model(model_dir):
         source=manifest["observations"]["dataset_id"],
         model_revision=manifest["source"]["revision"],
         step_mapping=json.loads((model_dir / "activity-mapping.json").read_text()),
-        flo_version=metadata.version("flo-lang"),
+        flo_version=flo_version,
     )
     if projection.digest != manifest["bridge"]["projection_sha256"]:
         raise ValidationError("Projection differs from the governed book profile.")

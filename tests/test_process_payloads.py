@@ -12,10 +12,10 @@ from lss4py.integration import ProcessProjection
 ROOT = Path(__file__).parent / "fixtures/ecosystem/book-model"
 
 
-@pytest.fixture(params=["0.4.3", "0.5.0"])
+@pytest.fixture(params=["0.4.3", "0.5.1"])
 def body(request):
     """Supply authored JSON without validating it before each mutation."""
-    root = ROOT if request.param == "0.5.0" else ROOT.parent / "legacy-0.4.3/book-model"
+    root = ROOT if request.param == "0.5.1" else ROOT.parent / "legacy-0.4.3/book-model"
     manifest = json.loads((root / "manifest.json").read_text())
     return {
         "schema_version": "1.0",
@@ -91,7 +91,7 @@ def test_unknown_envelope_fields_are_rejected(body):
 def test_extensible_producer_data_and_omitted_defaults_preserve_exact_snapshot(body):
     body["export"]["future_annotation"] = {"nested": [None, True, 1, 1.0, "001"]}
     body["export"]["process"]["future_identity"] = {"id": "  001  "}
-    if body["flo_version"] == "0.5.0":
+    if body["flo_version"] == "0.5.1":
         body["export"]["nodes"][0]["extensions"] = {"annotations": ["arbitrary", "producer"]}
     else:
         body["export"]["nodes"][0]["metadata"] = ["arbitrary", "producer", "annotation"]
@@ -109,7 +109,7 @@ def test_extensible_producer_data_and_omitted_defaults_preserve_exact_snapshot(b
 def test_explicit_optional_nulls_and_false_flags_are_not_omitted(body):
     body["export"]["nodes"][0].update(branch=None, subprocess_parent=None)
     fields = {"route": None, "outcome": None, "rework": None, "handoff": None}
-    if body["flo_version"] != "0.5.0":
+    if body["flo_version"] == "0.4.3":
         fields.update(edge_type=None, rework=False, handoff=False)
     body["export"]["edges"][0].update(fields)
     assert ProcessProjection.from_json(json.dumps(body)).to_dict() == body

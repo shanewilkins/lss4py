@@ -10,7 +10,7 @@ Source: Shane M. Wilkins, *Modern Process Improvement with Python*,
 The source and mixed-license notice are byte copies. Diagrams are reused under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); `SOURCE_LICENSE.md`
 retains the complete notice. `process-export.json` was mechanically generated
-by published FLO 0.5.0's public `flo.export()` API, formatted with two-space
+by the public `flo.export()` API, formatted with two-space
 indentation and a terminal newline. The mapping and manifest are explicit
 LSS4PY fixture declarations. No simulation or observation data was regenerated.
 
@@ -34,10 +34,9 @@ records `source_field: value_class`; analyst conventions still own boundaries,
 parallel-load envelopes and failed-attempt treatment. Calendar bindings on the
 general ProcessModelIR do not define this numerical CSV's operating clock.
 
-The manifest retains warnings from published 0.5.0, including its known
-invalid-duration warnings for unselected analytical inputs. Warning-only producer
-operations succeed; the standalone example saves the normalized report in its
-evidence bundle. A local upstream fix is not substituted for the pinned release.
+FLO 0.5.1 emits the same portable export as 0.5.0. The manifest records its
+incomplete-timing warning and multiple-paths diagnostic. The standalone example
+saves the normalized producer report in its evidence bundle.
 
 The previous book model/export/manifest are preserved under
 `../legacy-0.4.3/book-model/` for exact legacy restoration and policy tests.
