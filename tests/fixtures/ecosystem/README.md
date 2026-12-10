@@ -2,7 +2,7 @@
 
 Synthetic original intake data and FLO source; no customer records. FLO 0.5.0's
 public `flo.export()` generated `process-export.json` from `baseline.flo`. The
-installed-package test reproduces that export using the pinned published release.
+installed-wheel tests confirm that the pinned FLO 0.5.1 release emits the same export.
 
 The synthetic model separates review work from its routing decision. FLO 0.5
 profiles use explicitly declared planned basis and selectors for its original

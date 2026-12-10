@@ -135,25 +135,31 @@ def test_model_mapping_cannot_merge_distinct_observed_activities():
     [
         ("0.4.2", "d708b8ac6c05428c6832f8dbaaae7899a1a9e967e5e9a31448a8992cb1de91ee"),
         ("0.4.3", "05ecf7542271617df2529fbb683189dfb45a7361c721322177a1145bf6118b20"),
+        ("0.5.0", "0d8f6567f23fe94176d14aecd26c92e16d13190c535abfcf7c696f82005bff50"),
     ],
 )
 def test_saved_book_projection_preserves_its_producer_version_and_fingerprint(version, digest):
-    legacy = ROOT.parent / "legacy-0.4.3/book-model"
-    manifest = json.loads((legacy / "manifest.json").read_text())
-    body = ProcessProjection.from_flo_export(
-        json.loads((legacy / "process-export.json").read_text()),
-        source=manifest["observations"]["dataset_id"],
-        model_revision=manifest["source"]["revision"],
-        step_mapping=MAPPING,
-        flo_version=version,
-    ).to_dict()
-    restored = ProcessProjection(json.dumps(body))
+    # FLO 0.5.1 emits the same portable export as 0.5.0 for this model.
+    root = ROOT if version == "0.5.0" else ROOT.parent / "legacy-0.4.3/book-model"
+    manifest = json.loads((root / "manifest.json").read_text())
+    restored = ProcessProjection.from_json(
+        json.dumps(
+            {
+                "schema_version": "1.0",
+                "flo_version": version,
+                "source": manifest["observations"]["dataset_id"],
+                "model_revision": manifest["source"]["revision"],
+                "step_mapping": MAPPING,
+                "export": json.loads((root / "process-export.json").read_text()),
+            }
+        )
+    )
     assert restored.to_dict()["flo_version"] == version
     assert restored.digest == digest
     assert ProcessProjection(restored.to_json()).digest == digest
 
 
-@pytest.mark.parametrize("version", [None, ["0.4.3"], "0.6.0"])
+@pytest.mark.parametrize("version", [None, ["0.4.3"], "0.5.1rc1", "0.5.2", "0.6.0"])
 def test_unsupported_producer_profiles_raise_governed_errors(version):
     body = _projection().to_dict()
     body["flo_version"] = version

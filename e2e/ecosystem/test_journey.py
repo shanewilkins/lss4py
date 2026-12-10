@@ -31,7 +31,7 @@ def public_process(source):
     assert exported.ok, exported.diagnostics
     assert exported.value is not None
     assert validated.ok, validated.diagnostics
-    assert metadata.version("flo-lang") == "0.5.0"
+    assert metadata.version("flo-lang") == "0.5.1"
     return validated.value, json.loads(exported.value)
 
 

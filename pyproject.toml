@@ -1,6 +1,6 @@
 [project]
 name = "lss4py"
-version = "0.2.3"
+version = "0.2.4"
 description = "Python-first Lean Six Sigma analytics for telemetry-rich process improvement"
 readme = "README.md"
 license = "MIT"
@@ -25,7 +25,7 @@ dependencies = [
 
 [project.optional-dependencies]
 integration = [
-    "flo-lang==0.5.0",
+    "flo-lang==0.5.1",
 ]
 pandas = [
     "pandas>=2.2.0",

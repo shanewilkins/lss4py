@@ -186,8 +186,8 @@ result evidence rather than performing hidden statistical analysis.
 
 **Location:** `lss4py/integration/`
 
-The optional bridge accepts FLO 0.5.0's public JSON export and translates a bounded
-supported projection into ProcessModelIR. It preserves declared step identities,
+The optional bridge accepts public JSON exports from FLO 0.5.0 and 0.5.1 and
+translates the supported projection into ProcessModelIR. It preserves declared step identities,
 parallel/rework topology, source semantics and modeled metadata. It imports domain
 contracts and private Pydantic exchange schemas, without FLO, kernels, adapters
 or rendering. Pydantic is a direct base dependency so portable JSON validation

@@ -7,9 +7,8 @@ result, or draw a chart.
 
 ## Release status
 
-Version **0.2.3** makes the current analytical additions available to dependent
-packages, with support for Python 3.14 and 3.15. See the
-[0.2.3 release notes](docs/releases/v0.2.3.md).
+Version **0.2.4** updates the optional FLO integration to FLO 0.5.1 on
+Python 3.14 and 3.15. See the [0.2.4 release notes](docs/releases/v0.2.4.md).
 
 Version 0.2.2 introduced the accepted
 canonical Polars analytical boundary without changing governed results. See the
@@ -17,7 +16,7 @@ canonical Polars analytical boundary without changing governed results. See the
 evidence](docs/assessments/v022-canonicalization-evidence.md), and
 [migration guide](docs/migration-v0.2.md).
 
-Version 0.2.3 includes [moving-range charts](docs/control-charts.md),
+[Version 0.2.3](docs/releases/v0.2.3.md) introduced [moving-range charts](docs/control-charts.md),
 [capability studies](docs/capability-study.md),
 [route-specific yield](docs/defect-yield.md#first-pass-and-rolled-yield-by-route),
 and [calendar deadline follow-up](docs/deadline-followup.md).
@@ -300,11 +299,11 @@ These exercise CSV ingestion, timing/yield analyses, capability studies, JSON
 exports, and failure scenarios in base and pandas-extra installations. Run them
 locally with `uv run --locked python tools/check_wheel.py`.
 CI and the release build also require the
-[FLO ecosystem journey](docs/ecosystem-integration.md), using published FLO 0.5.0
+[FLO ecosystem journey](docs/ecosystem-integration.md), using published FLO 0.5.1
 and the candidate LSS4PY wheel. Run it with
 `uv run --locked python tools/check_wheel.py --ecosystem`.
 To verify an already built release artifact without rebuilding it, pass
-`--wheel dist/lss4py-0.2.3-py3-none-any.whl`. Add `--artifacts-dir artifacts/ecosystem`
+`--wheel dist/lss4py-0.2.4-py3-none-any.whl`. Add `--artifacts-dir artifacts/ecosystem`
 to retain per-installation JUnit reports, the tested wheel's SHA-256 and ecosystem
 evidence. CI retains source JUnit/coverage XML and installed-wheel reports for 14 days.
 

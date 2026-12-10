@@ -1,10 +1,10 @@
 # Ecosystem baseline and exchange contracts
 
 The initial bridge lives in `lss4py.integration`, with no FLO imports or mandatory
-rendering dependency. It accepts the public JSON export from FLO **0.5.0** and
-retains **0.4.2/0.4.3** payload restoration. The
-optional `integration` extra installs that released package; numerical analysis
-uses the existing NumPy/SciPy stack. The `visualization` extra provides
+rendering dependency. It accepts public JSON exports from FLO **0.5.0** and
+**0.5.1** and retains **0.4.2/0.4.3** payload restoration. FLO 0.5.1 support
+starts with LSS4PY 0.2.4.
+The optional `integration` extra installs published FLO 0.5.1. The `visualization` extra provides
 Matplotlib and Seaborn. See [ADR-0022](adr/0022-ecosystem-integration-contracts-and-journey-gates.md)
 and [ADR-0023](adr/0023-matplotlib-contract-with-seaborn-convenience.md).
 
@@ -56,7 +56,7 @@ uv run --locked python tools/check_wheel.py --ecosystem \
 ```
 
 The runner builds the candidate LSS4PY wheel, copies fixtures/tests outside the
-source tree and tests a clean base install, then pandas, then published FLO 0.5.0
+source tree and tests a clean base install, then pandas, storage, and published FLO 0.5.1
 and the visualization extra. It rejects editable/source imports and leaked test
 plugins. All dependency versions are constrained by `uv.lock`.
 
@@ -101,7 +101,10 @@ version set or changing semantic/visual fixtures requires explicit review.
 
 ## FLO 0.5 evidence semantics
 
-New captures default to FLO 0.5.0. The bridge validates first-class `value_class`,
+New captures default to FLO 0.5.1. When you generate an export with FLO, pass
+the installed version with `flo_version=importlib.metadata.version("flo-lang")`.
+When restoring a saved projection, its exact producer version is retained.
+The bridge validates first-class `value_class`,
 structured handoff/rework objects, measurement profile selectors and direct queue
 waiting references. Empty relation objects assert presence; zero rework frequency
 is retained. Profiles keep all supplied results, population context and provenance.
@@ -118,6 +121,8 @@ The governed actual book source is display-only and retains the book's current
 notification VA classification. The independent FLO reference fixture is not a
 substitute for that source. Observed reconstruction continues to use event data,
 not displayed model means. The example saves the producer diagnostic report;
-warning-only validation remains successful. Published 0.5.0 currently emits
-invalid-duration warnings for intentionally unselected profiles; these are retained
-as producer evidence, not used to fill or alter analytical inputs.
+FLO 0.5.1 accepts the display-only profiles without invalid-duration warnings
+and retains the incomplete-timing diagnostic for genuinely unmeasured fields.
+
+See the [Riverside patch rehearsal](plans/v03-yellow-belt.md#2026-12-04-flo-051-compatibility)
+for the earlier verification with a local 0.5.1 candidate wheel.

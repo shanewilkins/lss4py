@@ -27,7 +27,7 @@ uv run --locked python tools/check_wheel.py --ecosystem --artifacts-dir artifact
 ```
 
 That command copies the example and inputs outside the checkout, installs a
-wheel with published FLO 0.5.0, and executes the script in a fresh subprocess.
+wheel with published FLO 0.5.1, and executes the script in a fresh subprocess.
 It also tests base, pandas and storage installations independently.
 
 ## What the example measures

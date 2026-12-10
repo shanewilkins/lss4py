@@ -183,6 +183,44 @@ plot imports, and examples of the published and 0.3 checkout surfaces.
 downstream pins. The 0.3 teaching gate still requires the course's locked
 installed-wheel rerun, integrated evidence, and student and instructor review.
 
+### 2026-12-04 FLO 0.5.1 compatibility
+
+The bridge accepts the exact 0.5.1 producer version under the same portable
+exchange schema as 0.5.0. It retains the actual producer version, restores
+legacy projections, and preserves the meaning of empty structured rework
+objects and first-class value classifications.
+
+The Riverside rehearsal used the course's locked Python 3.15 learner
+dependencies with two local wheels substituted. The FLO 0.5.1 wheel was built
+from FLO commit `84fc6e59ee4b5dcd69164fdde6964794dbbe52da`, which includes
+the swimlane fixes. Its package version was set in an isolated source copy
+and built with the pinned elkjs 0.12.1 runtime. The LSS4PY candidate kept
+0.2.3 package metadata locally. Public LSS4PY 0.2.3 rejected the candidate
+FLO export as an unsupported producer version.
+
+With both candidate wheels installed, the course's `scripts/check_yb_journey.py`
+ran on the pinned Riverside 2.0.0 initial archive through December 31, 2025.
+The two-day introductory check and the AP17 checks of zero days, six days,
+and unresolved matched the released baseline. The two completed AP17
+observations had a mean of three calendar days. The portable export, step
+mapping and rework payload matched the 0.5.0 baseline, with distinct exact
+producer versions in provenance. The `--verify` rerun accepted the saved
+`box3-evidence.json` and its linked observation CSV. Both printed SVGs were
+reviewed. The candidate kept the declared swimlane names and wrapped the
+original long AP17 labels. A separate check of the book's display-only timing
+profiles produced no `timing-invalid-duration` diagnostics.
+
+FLO and LSS4PY release owners still need to publish the compatible wheels.
+The course owner can then update the learner lock and repeat the smoke check
+from the published artifacts.
+
+### 2026-12-10 published FLO 0.5.1 verification
+
+The LSS4PY integration extra now pins published FLO 0.5.1. The installed-wheel
+ecosystem tests passed on Python 3.14 and 3.15. The Riverside Box 3 journey passed
+on Python 3.15 with the locally built LSS4PY wheel and published FLO 0.5.1,
+including the saved-evidence verification rerun.
+
 ## Remaining work, in order
 
 | Work item | Lead and required acceptance | Engineer-days |

@@ -18,6 +18,50 @@ def _task(payload):
     return next(n for n in payload["nodes"] if n["id"] == "wash")
 
 
+def test_supported_patch_preserves_producer_and_modern_semantics():
+    snapshot = _projection().to_dict()
+    payload = snapshot["export"]
+    rework = next(edge for edge in payload["edges"] if "rework" in edge)
+    rework["rework"] = {}
+    patched = ProcessProjection.from_flo_export(
+        payload,
+        source=snapshot["source"],
+        model_revision=snapshot["model_revision"],
+        step_mapping=MAPPING,
+        flo_version="0.5.1",
+    )
+    restored = ProcessProjection.from_json(patched.to_json())
+    assert restored.to_dict() == {**snapshot, "flo_version": "0.5.1"}
+    assert restored.resolve_activity("Wash") == "wash"
+    model = restored.to_process_model()
+    assert model.metadata["flo_version"] == "0.5.1"
+    projected_edge = next(
+        edge
+        for edge in model.edges
+        if (edge.source_step_id, edge.target_step_id) == (rework["source"], rework["target"])
+    )
+    assert projected_edge.kind == "rework"
+    assert projected_edge.metadata["flo"]["rework"] == {}
+
+    derived = derive_reconstruction_policy(
+        restored, observed_activities=tuple(MAPPING), conventions=_conventions()
+    )
+    assert derived.to_dict()["flo_version"] == "0.5.1"
+    assert derived.to_dict()["classifications"]["Wash"]["source_field"] == "value_class"
+    assert (
+        derived.policy
+        == derive_reconstruction_policy(
+            ProcessProjection.from_json(json.dumps({**snapshot, "flo_version": "0.5.0"})),
+            observed_activities=tuple(MAPPING),
+            conventions=_conventions(),
+        ).policy
+    )
+
+    _task(payload)["metadata"] = {}
+    with pytest.raises(ValidationError, match=r"retired FLO 0\.5 fields"):
+        ProcessProjection.from_json(json.dumps({**snapshot, "flo_version": "0.5.1"}))
+
+
 @pytest.mark.parametrize("selection", ["omitted", None, "mean", "zero"])
 def test_profiles_preserve_display_and_analysis_selections_without_fallback(selection):
     payload = _payload()
